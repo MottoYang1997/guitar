@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>节奏练习台 · Rhythm Studio</title>
+<style>
+  :root{
+    --ink:#2a2622;
+    --muted:#72675a;
+    --soft:#9a8c7c;
+    --line:#d9cdbb;
+    --paper:#f3ede3;
+    --panel:rgba(255,253,248,.86);
+    --green:#2f6f5e;
+    --green-d:#24584b;
+    --blue:#1d6fb8;
+    --orange:#c2410c;
+    --amber:#b7791f;
+    --red:#c0392b;
+    --indigo:#3b5bd5;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:
+      radial-gradient(1000px 520px at 8% -8%, #fff9ee 0%, transparent 58%),
+      radial-gradient(900px 520px at 100% 0%, #edf4fb 0%, transparent 48%),
+      var(--paper);
+  }
+  button,select,input{font:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1460px;margin:0 auto;padding:22px 20px 54px}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
+    margin-bottom:16px;
+  }
+  .brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+  .brand h1{margin:0;font-size:clamp(22px,2.6vw,32px);letter-spacing:-.01em}
+  .brand .sub{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+  .top-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .btn{
+    border:1px solid transparent;border-radius:11px;padding:9px 14px;font-weight:800;font-size:14px;
+    background:#fffdf8;border-color:var(--line);color:var(--ink);
+    transition:filter .15s ease,transform .08s ease,box-shadow .15s ease;
+    box-shadow:0 1px 0 rgba(70,55,35,.06);
+  }
+  .btn:hover{filter:brightness(.985);box-shadow:0 4px 12px rgba(70,55,35,.10)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#347c68,#2a6555);color:#fff;border-color:#235246;padding:11px 20px;font-size:15px;box-shadow:0 8px 20px rgba(47,111,94,.28)}
+  .btn.primary:hover{filter:brightness(1.06)}
+  .btn.big{font-size:15px}
+  .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;filter:none;transform:none}
+  .keyhint{font-size:12px;color:var(--muted);font-weight:600}
+
+  /* ---------- top metronome ---------- */
+  .metro-panel{
+    display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;
+    padding:12px 18px;margin-bottom:16px;
+    background:linear-gradient(180deg, rgba(255,254,250,.95), rgba(250,245,236,.9));
+    border:1px solid var(--line);border-radius:18px;
+    box-shadow:0 8px 24px rgba(70,55,35,.08);
+  }
+  .metro-id{display:flex;align-items:center;gap:10px;min-width:132px}
+  .metro-ico{
+    width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+    background:#2f6f5e;color:#fff;font-size:22px;line-height:1;padding-bottom:2px;
+    box-shadow:0 5px 12px rgba(47,111,94,.26);
+  }
+  .metro-id b{display:block;font-size:16px;letter-spacing:.01em}
+  .metro-id small{display:block;font-size:11.5px;color:var(--muted);font-weight:700;margin-top:1px}
+  .metro-lamps{display:flex;align-items:center;gap:9px}
+  .lamp{
+    width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+    font-size:16px;font-weight:800;color:#958775;
+    background:#f4eee3;border:1.5px solid #ded2c0;
+    transition:transform .06s ease, background .06s ease, color .06s ease, box-shadow .06s ease, border-color .06s ease;
+    user-select:none;
+  }
+  .lamp[data-beat="1"]{border-color:#d8bfa1}
+  .lamp.on{
+    background:#2f6f5e;border-color:#24584b;color:#fff;transform:scale(1.1);
+    box-shadow:0 0 0 4px rgba(47,111,94,.16), 0 6px 14px rgba(47,111,94,.22);
+  }
+  .lamp[data-beat="1"].on{background:#c2410c;border-color:#9e3410;box-shadow:0 0 0 4px rgba(194,65,12,.16), 0 6px 14px rgba(194,65,12,.24)}
+  .metro-tempo{display:flex;align-items:center;gap:7px}
+  .stepbtn{
+    width:32px;height:32px;border-radius:50%;border:1px solid #d3c6b3;background:#fffdf8;
+    font-size:19px;font-weight:800;line-height:1;color:var(--ink);display:grid;place-items:center;
+  }
+  .stepbtn:hover{background:#f5eee2}
+  .stepbtn:active{transform:translateY(1px)}
+  .metro-bpm{display:flex;flex-direction:column;align-items:center;line-height:1;min-width:66px}
+  .metro-bpm b{font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .metro-bpm small{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-top:3px}
+  .vol-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+  .vol{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap;cursor:pointer}
+  .vol input[type=range]{width:76px;height:20px;margin:0;cursor:pointer}
+  .vol input[type=range].vol-metro{accent-color:var(--orange)}
+  .vol input[type=range].vol-rhythm{accent-color:var(--green)}
+  .vol output{display:inline-block;min-width:34px;text-align:right;font-size:12px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+  .metro-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-left:auto}
+  .btn.metro-btn{min-width:122px}
+  .btn.metro-btn.on{background:#c2410c;border-color:#9e3410;color:#fff}
+  .metro-hint{font-size:12px;color:var(--muted);font-weight:600;line-height:1.45;flex:1 1 180px;min-width:150px}
+
+  /* ---------- two-panel studio ---------- */
+  .studio{
+    display:grid;
+    grid-template-columns:minmax(300px, .82fr) minmax(0, 1.45fr);
+    gap:18px;align-items:start;
+  }
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:16px 18px 18px;
+    box-shadow:0 10px 30px rgba(70,55,35,.08);
+    backdrop-filter:blur(8px);
+  }
+  .panel-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    margin-bottom:12px;
+  }
+  .panel-head h2{margin:0;font-size:18px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--blue)}
+  .right-panel .dot{background:var(--orange)}
+  .pill{
+    font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:#fffdf8;
+  }
+
+  /* ---------- left panel ---------- */
+  .left-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .field{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--muted);min-width:0}
+  .field select{
+    width:100%;min-width:0;font-size:13px;font-weight:700;color:var(--ink);
+    padding:8px 26px 8px 9px;border:1px solid #cfc3b0;border-radius:9px;background:#fffdf8;
+    appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,#7b6e5e 50%),linear-gradient(135deg,#7b6e5b 50%,transparent 50%);
+    background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+  }
+  .left-options{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:9px;font-size:12.5px;color:var(--muted);font-weight:600}
+  .chk{display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none;white-space:nowrap}
+  .chk input{accent-color:var(--green);width:15px;height:15px;margin:0}
+  .left-card-wrap{
+    width:min(100%,440px);margin:13px auto 8px;
+    border-radius:18px;overflow:hidden;
+    filter:drop-shadow(0 12px 20px rgba(55,42,25,.16));
+  }
+  .left-card-wrap svg{display:block;width:100%;height:auto}
+  .left-hint{
+    margin:6px 2px 0;text-align:center;font-size:12.5px;line-height:1.5;color:var(--muted);font-weight:600;
+    min-height:38px;
+  }
+
+  /* ---------- right panel ---------- */
+  .transport{
+    display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;
+    padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fffdf8;
+    margin-bottom:12px;
+  }
+  .bpm{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .bpm input[type=range]{width:132px;accent-color:var(--green);cursor:pointer}
+  .bpm #bpmVal{display:inline-block;min-width:34px;text-align:right;font-size:16px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+  .btn.play{background:var(--green);border-color:var(--green-d);color:#fff;padding:9px 16px}
+  .btn.play.active{background:#1f4d42}
+  .btn.stop{background:#fff;color:#8a3a2b;border-color:#e2c4ba}
+  .transport .sep{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
+  .transport .chk{font-size:12.5px;color:var(--muted);font-weight:700}
+
+  .feedback-note{
+    display:flex;flex-wrap:wrap;gap:4px 6px;align-items:baseline;
+    padding:8px 11px;margin-bottom:10px;border-radius:12px;
+    background:#fff4e3;border:1px solid #ecd2ad;color:#5d4630;
+    font-size:12.5px;line-height:1.5;font-weight:600;
+  }
+  .feedback-note b{color:#9a3d0e}
+  .presets{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:0 0 11px}
+  .presets .plabel{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin-right:1px}
+  .chip{
+    border:1px solid #d8ccb9;background:#fffdf8;border-radius:999px;padding:6px 11px;
+    font-size:12.5px;font-weight:800;color:#4a4036;line-height:1.25;
+    transition:background .12s ease,transform .06s ease,border-color .12s ease;
+  }
+  .chip:hover{background:#f6efe3}
+  .chip:active{transform:translateY(1px)}
+  .chip.hot{border-color:#e0b382;background:#fff1df;color:#9a3d0e}
+  .chip.hot:hover{background:#ffe8cf}
+  .rh-note{
+    margin:0 0 11px;padding:7px 11px;border-radius:11px;background:#f4f0e8;border:1px solid #ded4c4;
+    font-size:12px;line-height:1.55;color:#5f5549;font-weight:600;
+  }
+  .rh-note b{color:var(--ink)}
+  .rh-note code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;background:#eae2d5;border-radius:5px;padding:1px 5px}
+
+  .random-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 11px}
+  .random-row label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap;max-width:100%}
+  .random-row select{
+    font-size:12.5px;font-weight:700;color:var(--ink);
+    padding:6px 26px 6px 9px;border:1px solid #cfc3b0;border-radius:9px;background-color:#fffdf8;
+    appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,#7b6e5e 50%),linear-gradient(135deg,#7b6e5b 50%,transparent 50%);
+    background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+    max-width:100%;text-overflow:ellipsis;
+  }
+  .random-hint{font-size:11.5px;color:var(--soft);font-weight:600}
+
+  .bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .bar-slot{
+    position:relative;border-radius:16px;padding:8px 9px 9px;
+    background:#fffdf9;border:1.5px solid #e1d7c7;
+    transition:outline-color .12s ease,box-shadow .16s ease,transform .12s ease,border-color .12s ease;
+  }
+  .bar-slot.playing{
+    border-color:#e0a43a;
+    box-shadow:0 0 0 3px rgba(242,183,5,.28), 0 10px 22px rgba(70,55,35,.14);
+    transform:translateY(-1px);
+  }
+  .bar-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 5px}
+  .bar-top .bname{font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.04em}
+  .bar-top .bcode{font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--soft);font-weight:700}
+  .bar-top .right{display:flex;align-items:center;gap:6px}
+  .mini{
+    border:1px solid #d8ccb9;background:#fffdf8;color:var(--muted);border-radius:8px;
+    font-size:11.5px;font-weight:800;padding:3px 7px;line-height:1.2;
+  }
+  .mini:hover{background:#f6efe3;color:var(--ink)}
+  .bar-svg{border-radius:12px;overflow:hidden}
+  .bar-svg svg{display:block;width:100%;height:auto}
+
+  .right-foot{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px;margin-top:12px}
+  #playStatus{font-size:13px;font-weight:800;color:var(--ink)}
+  #playStatus.live{color:#9a5b00}
+  .universe{font-size:11.5px;color:var(--soft);font-weight:600}
+
+  footer.pagefoot{
+    margin-top:20px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;
+    color:var(--soft);font-size:12px;line-height:1.6;
+  }
+  footer.pagefoot a{color:var(--muted);font-weight:700;text-decoration:none;border-bottom:1px dotted #b9ab97}
+  footer.pagefoot a:hover{color:var(--ink)}
+
+
+  /* ============================================================
+     简洁 / 详细 模式 + 主页按钮
+     ============================================================ */
+  .mode-switch{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid #d7cbb8;border-radius:11px;background:#efe7da}
+  .mode-btn{border:none;background:transparent;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:800;color:#7a6e60;line-height:1.2}
+  .mode-btn.active{background:#fffdf8;color:var(--ink);box-shadow:0 1px 4px rgba(70,55,35,.16)}
+  a.btn.back-btn{white-space:nowrap}
+  @media (max-width:640px){ .back-btn .back-text{display:none} }
+
+  /* 简洁模式：隐藏设置、说明、长提示，把关键练习符号放大 */
+  body.simple-mode .topbar .keyhint,
+  body.simple-mode .brand .sub,
+  body.simple-mode .left-controls,
+  body.simple-mode .left-options,
+  body.simple-mode .left-hint,
+  body.simple-mode .left-panel .panel-head,
+  body.simple-mode .right-panel .panel-head,
+  body.simple-mode .feedback-note,
+  body.simple-mode .rh-note,
+  body.simple-mode .random-row,
+  body.simple-mode .right-foot .universe,
+  body.simple-mode footer.pagefoot,
+  body.simple-mode .metro-hint,
+  body.simple-mode .metro-actions .chk{display:none !important}
+
+  body.simple-mode .studio{grid-template-columns:minmax(0,.92fr) minmax(0,1.45fr);gap:16px}
+  body.simple-mode .panel{padding:14px 16px 16px}
+  /* simple mode: the left panel holds only the card, so drop its outer frame and let the card fill the column */
+  body.simple-mode .studio > .left-panel{
+    display:flex;flex-direction:column;align-items:center;
+    background:transparent;border:none;box-shadow:none;backdrop-filter:none;
+    padding:0;border-radius:0;
+  }
+  body.simple-mode .left-card-wrap{width:100%;max-width:none;margin:0;border-radius:22px;filter:drop-shadow(0 14px 22px rgba(55,42,25,.18))}
+
+  /* 顶部节拍器放大 */
+  body.simple-mode .metro-panel{padding:12px 16px;gap:12px 18px}
+  body.simple-mode .metro-ico{width:44px;height:44px;font-size:26px}
+  body.simple-mode .metro-id b{font-size:18px}
+  body.simple-mode .lamp{width:46px;height:46px;border-radius:14px;font-size:19px}
+  body.simple-mode .metro-lamps{gap:10px}
+  body.simple-mode .stepbtn{width:34px;height:34px;font-size:21px}
+  body.simple-mode .metro-bpm b{font-size:30px}
+  body.simple-mode .vol{gap:7px;font-size:13.5px}
+  body.simple-mode .vol input[type=range]{width:92px;height:24px}
+  body.simple-mode .vol output{font-size:13.5px;min-width:38px}
+  body.simple-mode .metro-actions{margin-left:auto}
+  body.simple-mode .btn.metro-btn{min-width:140px;font-size:15px;padding:10px 16px}
+
+  /* 右栏：播放/预设/节奏卡放大 */
+  body.simple-mode .transport{padding:12px 14px;gap:11px 14px;margin-bottom:12px}
+  body.simple-mode .bpm{font-size:14px;gap:9px}
+  body.simple-mode .bpm input[type=range]{width:132px;height:22px}
+  body.simple-mode .bpm #bpmVal{font-size:21px;min-width:38px}
+  body.simple-mode .transport .btn.play{font-size:15.5px;padding:10px 18px}
+  body.simple-mode .transport .btn.stop{font-size:14.5px;padding:10px 15px}
+  body.simple-mode .transport .chk{font-size:13.5px}
+  body.simple-mode .presets{gap:8px;margin-bottom:12px}
+  body.simple-mode .presets .plabel{font-size:12px}
+  body.simple-mode .chip{font-size:14px;padding:8px 13px}
+  body.simple-mode .bars{gap:13px}
+  body.simple-mode .bar-slot{padding:9px 10px 10px;border-radius:16px}
+  body.simple-mode .bar-top .bname{font-size:14px;white-space:nowrap}
+  body.simple-mode .bar-top .bcode{display:none}
+  body.simple-mode .mini{font-size:13px;padding:4px 9px}
+  body.simple-mode #playStatus{font-size:14.5px;line-height:1.5}
+
+  /* 平板横屏简洁模式：压缩上下留白，让两块面板尽量一屏显示 */
+  @media (min-width: 901px) and (max-width: 1180px){
+    body.simple-mode .wrap{padding:10px 14px 18px}
+    body.simple-mode .studio{grid-template-columns:minmax(0,1.04fr) minmax(0,1.34fr)}
+    body.simple-mode .topbar{margin-bottom:8px}
+    body.simple-mode .metro-panel{padding:8px 12px;gap:8px 10px;margin-bottom:10px;border-radius:15px}
+    body.simple-mode .metro-ico{width:36px;height:36px;font-size:21px}
+    body.simple-mode .metro-id b{font-size:16px}
+    body.simple-mode .metro-id small{font-size:10.5px}
+    body.simple-mode .lamp{width:40px;height:40px;border-radius:12px;font-size:17px}
+    body.simple-mode .stepbtn{width:30px;height:30px;font-size:19px}
+    body.simple-mode .metro-bpm b{font-size:25px}
+    body.simple-mode .vol{gap:4px;font-size:12px}
+    body.simple-mode .vol input[type=range]{width:60px;height:20px}
+    body.simple-mode .vol output{font-size:12px;min-width:32px}
+    body.simple-mode .vol-group{gap:4px 8px}
+    body.simple-mode .btn.metro-btn{min-width:116px;font-size:13.5px;padding:8px 11px}
+    body.simple-mode .panel{padding:10px 12px 12px}
+    body.simple-mode .transport{padding:8px 10px;margin-bottom:8px;gap:8px 10px}
+    body.simple-mode .presets{margin-bottom:8px;gap:7px}
+    body.simple-mode .chip{font-size:13.5px;padding:7px 11px}
+    body.simple-mode .bars{gap:10px}
+    body.simple-mode .bar-slot{padding:7px 8px 8px}
+    body.simple-mode .bar-top{margin:0 1px 4px}
+    body.simple-mode #playStatus{font-size:13px}
+    body.simple-mode .legend{font-size:12px;margin-top:7px}
+    body.simple-mode .left-card-wrap{width:min(100%,420px)}
+  }
+
+  @media (max-width: 980px){
+    body.simple-mode .studio{grid-template-columns:minmax(0,1fr);gap:14px}
+    body.simple-mode .left-card-wrap{width:min(100%,520px)}
+    body.simple-mode .metro-actions{margin-left:0}
+  }
+  @media (max-width: 640px){
+    body.simple-mode .wrap{padding:10px 8px 30px}
+    body.simple-mode .topbar{gap:8px}
+    body.simple-mode .brand h1{font-size:20px}
+    body.simple-mode .top-actions{gap:6px}
+    body.simple-mode .mode-btn{font-size:12.5px;padding:6px 10px}
+    body.simple-mode .btn.primary.big{font-size:14px;padding:9px 14px}
+    body.simple-mode .metro-panel{padding:11px 12px;gap:10px 12px;border-radius:16px}
+    body.simple-mode .metro-id{min-width:0}
+    body.simple-mode .metro-id b{font-size:16px}
+    body.simple-mode .metro-ico{width:38px;height:38px;font-size:22px}
+    body.simple-mode .metro-lamps{gap:6px}
+    body.simple-mode .lamp{width:38px;height:38px;border-radius:11px;font-size:16px}
+    body.simple-mode .stepbtn{width:30px;height:30px;font-size:19px}
+    body.simple-mode .metro-bpm b{font-size:25px}
+    body.simple-mode .vol{gap:5px;font-size:13px}
+    body.simple-mode .vol input[type=range]{width:78px;height:24px}
+    body.simple-mode .vol output{font-size:13px;min-width:32px}
+    body.simple-mode .vol-group{gap:6px 12px;width:100%;justify-content:flex-start}
+    body.simple-mode .btn.metro-btn{font-size:13.5px;padding:8px 12px;min-width:112px}
+    body.simple-mode .left-card-wrap{width:100%}
+    body.simple-mode .bars{gap:10px}
+    body.simple-mode .chip{font-size:13.5px;padding:8px 11px}
+    body.simple-mode .bpm input[type=range]{width:118px}
+    body.simple-mode .transport{padding:10px 10px;gap:9px 10px}
+    body.simple-mode .transport .btn.play{font-size:15px;padding:10px 14px}
+    body.simple-mode .transport .btn.stop{font-size:14px;padding:10px 12px}
+  }
+
+  @media (max-width:980px){
+    .studio{grid-template-columns:minmax(0,1fr)}
+    .left-card-wrap{width:min(100%,420px)}
+    .metro-actions{margin-left:0}
+  }
+  @media (max-width:640px){
+    .wrap{padding:14px 12px 40px}
+    .metro-panel{gap:10px 12px;padding:11px 12px;border-radius:16px}
+    .metro-lamps{gap:6px}
+    .lamp{width:34px;height:34px;border-radius:10px;font-size:14px}
+    .metro-hint{flex-basis:100%}
+    .metro-btn{flex:1 1 auto}
+    .left-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .bars{grid-template-columns:minmax(0,1fr)}
+    .panel{padding:13px 12px 14px;border-radius:16px}
+    .bpm input[type=range]{width:104px}
+    .random-row label{flex-wrap:wrap;white-space:normal;align-items:flex-start;gap:4px 6px}
+    .random-row select{flex:1 1 100%;width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <h1>节奏练习台</h1>
+      <span class="sub">Rhythm Studio · 左手调式 × 右手节奏</span>
+    </div>
+    <div class="top-actions">
+      <span class="keyhint">1 张左手卡片 + 4 小节律动 = 今天的基本功</span>
+      <div class="mode-switch" role="group" aria-label="显示模式">
+        <button id="modeSimpleBtn" class="mode-btn" type="button" aria-pressed="false" title="练习视图：隐藏设置与说明，放大练习符号">简洁</button>
+        <button id="modeDetailBtn" class="mode-btn active" type="button" aria-pressed="true" title="显示全部设置、说明与随机选项">详细</button>
+      </div>
+      <a class="btn back-btn" href="index.html" title="返回主页，选择其它练习台"><span class="back-arrow">🏠</span><span class="back-text">主页</span></a>
+      <button id="randomAllBtn" class="btn primary big" type="button">🎲 随机抽一套</button>
+    </div>
+  </header>
+
+  <!-- ================= TOP METRONOME ================= -->
+  <section class="metro-panel" aria-label="节拍器">
+    <div class="metro-id">
+      <div class="metro-ico" aria-hidden="true">♩</div>
+      <div><b>节拍器</b><small>4/4 · 每拍一击 · 第一拍重音</small></div>
+    </div>
+    <div class="metro-lamps" id="metroLamps" role="group" aria-label="当前拍">
+      <span class="lamp" data-beat="1">1</span>
+      <span class="lamp" data-beat="2">2</span>
+      <span class="lamp" data-beat="3">3</span>
+      <span class="lamp" data-beat="4">4</span>
+    </div>
+    <div class="metro-tempo" aria-label="调整速度">
+      <button id="bpmMinus" type="button" class="stepbtn" aria-label="降低速度">−</button>
+      <div class="metro-bpm"><b id="metroBpm">76</b><small>BPM</small></div>
+      <button id="bpmPlus" type="button" class="stepbtn" aria-label="提高速度">+</button>
+    </div>
+    <div class="vol-group" role="group" aria-label="音量">
+      <label class="vol" title="节拍器（拍点/预备拍/同步拍点）音量">
+        <span>节拍器</span>
+        <input id="metroVol" class="vol-metro" type="range" min="0" max="300" step="5" value="200" aria-label="节拍器音量">
+        <output id="metroVolVal" for="metroVol">200%</output>
+      </label>
+      <label class="vol" title="节奏卡音符音量">
+        <span>节奏</span>
+        <input id="rhythmVol" class="vol-rhythm" type="range" min="0" max="200" step="5" value="100" aria-label="节奏音量">
+        <output id="rhythmVolVal" for="rhythmVol">100%</output>
+      </label>
+    </div>
+    <div class="metro-actions">
+      <button id="metroBtn" class="btn metro-btn" type="button">▶ 开始节拍器</button>
+      <label class="chk"><input type="checkbox" id="syncChk" checked> 节奏播放时同步</label>
+      <span id="metroHint" class="metro-hint">可单独练节拍器；或直接按下方「播放节奏」，节拍器会与 4 小节节奏同步。</span>
+    </div>
+  </section>
+
+  <main class="studio">
+    <!-- ================= LEFT ================= -->
+    <section class="panel left-panel" aria-label="左手调式">
+      <div class="panel-head">
+        <h2><span class="dot"></span>左手 · 调式指法</h2>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="pill">明亮 → 阴暗</span>
+          <button id="randomLeftBtn" class="btn" type="button">🎲 换左手</button>
+        </div>
+      </div>
+
+      <div class="left-controls">
+        <label class="field">主音 / do
+          <select id="keySel" aria-label="选择主音（do）"></select>
+        </label>
+        <label class="field">调式 / MODE
+          <select id="modeSel" aria-label="选择调式"></select>
+        </label>
+        <label class="field">弦组 / STRINGS
+          <select id="kindSel" aria-label="选择三弦组合或全把位">
+            <option value="low">LOW 6·5·4</option>
+            <option value="mid543">MID 5·4·3</option>
+            <option value="mid432">MID 4·3·2</option>
+            <option value="high">HIGH 3·2·1</option>
+            <option value="full">FULL 6→1（18 音）</option>
+          </select>
+        </label>
+      </div>
+      <div class="left-options">
+        <label class="chk"><input type="checkbox" id="randomKeyChk"> 随机时也换调</label>
+        <span>主音 + 调式直接决定根音；同一把位含 4 个三弦组合 + 全把位共 5 张</span>
+      </div>
+
+      <div id="leftCard" class="left-card-wrap" aria-live="polite"></div>
+      <div id="leftHint" class="left-hint"></div>
+    </section>
+
+    <!-- ================= RIGHT ================= -->
+    <section class="panel right-panel" aria-label="右手节奏">
+      <div class="panel-head">
+        <h2><span class="dot"></span>右手 · 4 小节律动</h2>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="pill">4/4 · 一小节 4 拍</span>
+          <button id="randomRightBtn" class="btn" type="button">🎲 换 1 小节（×4）</button>
+        </div>
+      </div>
+
+      <div class="transport">
+        <label class="bpm">速度
+          <input id="bpmRange" type="range" min="40" max="180" step="1" value="76" aria-label="速度 BPM">
+          <span id="bpmVal">76</span> BPM
+        </label>
+        <span class="sep" aria-hidden="true"></span>
+        <button id="playBtn" class="btn play" type="button">▶ 播放节奏</button>
+        <button id="stopBtn" class="btn stop" type="button" disabled>■ 停止</button>
+        <span class="sep" aria-hidden="true"></span>
+        <label class="chk"><input type="checkbox" id="loopChk"> 循环</label>
+        <label class="chk"><input type="checkbox" id="countInChk" checked> 预备拍</label>
+      </div>
+
+      <div class="feedback-note">
+        <span>📌</span><span><b>练习重点：</b>慢速<b>三连音</b>最容易不自觉越弹越快、又没到规整的十六分，听起来像错位的 16 分音符 → 先练「三连音锁拍」+ 控制速度，再练十六分锁拍与时值。</span>
+      </div>
+
+      <div class="presets" role="group" aria-label="右手练习预设">
+        <span class="plabel">快速练习</span>
+        <button class="chip hot" type="button" data-preset="triplets" title="4 小节连续八分三连音：慢速三连音锁拍，别越弹越快">🎯 三连音锁拍（重点）</button>
+        <button class="chip" type="button" data-preset="switch" title="8 分 → 三连音 → 16 分 → 拍内混合：保持同一个双逃逸交替手型">🔁 细分切换（DBX 通用手型）</button>
+        <button class="chip" type="button" data-preset="lock16" title="4 小节连续十六分音符，配合顶部同步节拍器">16 分锁拍</button>
+        <button class="chip" type="button" data-preset="eighths">八分直拍</button>
+        <button class="chip" type="button" data-preset="mixed">混合随机</button>
+      </div>
+      <div class="rh-note">
+        右手通用手型：<b>双逃逸（DBX）交替拨弦</b>——上下拨都轻越弦，换弦不用提前规划拨片倾斜；所有节奏细分都保持这同一个手型练切换。只有预先编排好的具体乐句才用 <code>Pickslanting_Planner</code>。
+      </div>
+
+      <div class="random-row">
+        <label>🎲 随机变化长度
+          <select id="randomModeSel" aria-label="随机变化长度">
+            <option value="1" selected>1 小节 ×4（抽 1 小节，4 小节重复）</option>
+            <option value="2">2 小节 ×2（抽 2 小节，A B A B 重复）</option>
+            <option value="4">4 小节全随机（每次都不一样）</option>
+          </select>
+        </label>
+        <span class="random-hint" id="randomHint">抽 1 小节，4 小节都弹同一句（初学推荐）</span>
+      </div>
+
+      <div id="bars" class="bars" aria-live="polite"></div>
+
+      <div class="right-foot">
+        <div id="playStatus">按「播放节奏」试听这 4 小节；不满意就点每小节的「换」。</div>
+        <div class="universe">随机池：27 种拍内型 → 27⁴ = 531,441 种 1 小节组合</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pagefoot">
+    <div>离线可用，无需联网。<a href="index.html">← 返回主页（选择练习台）</a>　·　左手卡片页：<a href="left-hand-cards.html">左手调式卡片（12 主音 × 35 张）</a>　·　和弦进行练习：<a href="progression-studio.html">和弦进行练习台</a></div>
+    <div>右手谱例说明：X = 出音，· / ○ = 休止；三连音按每拍 3 等分计算。</div>
+  </footer>
+</div>
+
+<script src="left-hand-engine.js"></script>
+<script src="right-hand-cards/rhythm-engine.js"></script>
+<script>
+(() => {
+  "use strict";
+  const LH = window.LeftHandCards;
+  const RH = window.RhythmCards;
+  const $ = id => document.getElementById(id);
+
+  /* ============================================================
+     LEFT HAND
+     ============================================================ */
+  const keySel = $("keySel"), modeSel = $("modeSel"), kindSel = $("kindSel");
+  const randomKeyChk = $("randomKeyChk");
+  const leftCardEl = $("leftCard"), leftHintEl = $("leftHint");
+
+  LH.KEY_ORDER.forEach(k => {
+    const o = document.createElement("option");
+    o.value = k; o.textContent = `do = ${LH.pretty(k)}`;
+    keySel.appendChild(o);
+  });
+  keySel.value = "C";
+
+  LH.BRIGHT_ORDER.forEach((m, i) => {
+    const o = document.createElement("option");
+    o.value = m.name;
+    o.textContent = `${i + 1}. ${m.name} · ${m.zh}`;
+    modeSel.appendChild(o);
+  });
+  modeSel.value = "Lydian";
+
+  let currentLeft = null;
+
+  function getLeftCard(tonicName, modeName, kind) {
+    // mode is built ON the selected tonic (e.g. C + Lydian → C Lydian, not F Lydian)
+    const cards = LH.buildCardsForTonicMode(tonicName, modeName);
+    return cards.find(c => c.kind === kind) || cards[0];
+  }
+
+  function renderLeft() {
+    const tonicName = keySel.value;
+    const card = getLeftCard(tonicName, modeSel.value, kindSel.value);
+    currentLeft = card;
+    leftCardEl.innerHTML = LH.cardSVG(card, {
+      screen: true,
+      headerLabel: `do = ${LH.pretty(tonicName)}`
+    });
+    const group = card.groupLabel + (card.isFull ? "（全把位 18 音）" : "");
+    const syl = card.isFull ? "每根弦 3 个音（18 音），唱名标在每个圆点里" : `首调 ${card.movable.join(" ")}`;
+    leftHintEl.textContent =
+      `${LH.pretty(card.tonic)} ${card.mode.name}（${card.mode.zh}）· ${group} · 把位锚点 6 弦 ${card.anchorFret} 品起（食指）· ${syl}`;
+  }
+
+  function randInt(n) { return Math.floor(Math.random() * n); }
+
+  function randomLeft() {
+    if (randomKeyChk.checked) {
+      keySel.value = LH.KEY_ORDER[randInt(LH.KEY_ORDER.length)];
+    }
+    modeSel.value = LH.BRIGHT_ORDER[randInt(LH.BRIGHT_ORDER.length)].name;
+    const kinds = ["low", "mid543", "mid432", "high", "full"];
+    kindSel.value = kinds[randInt(kinds.length)];
+    renderLeft();
+  }
+
+  keySel.addEventListener("change", renderLeft);
+  modeSel.addEventListener("change", renderLeft);
+  kindSel.addEventListener("change", renderLeft);
+  $("randomLeftBtn").addEventListener("click", () => { randomLeft(); setStatus("已换一张左手卡片，按「播放节奏」试听右手。"); });
+
+  /* ============================================================
+     RIGHT HAND — 4-bar groove + audio
+     ============================================================ */
+  const barsEl = $("bars");
+  const playStatusEl = $("playStatus");
+  const bpmRange = $("bpmRange"), bpmVal = $("bpmVal");
+  const playBtn = $("playBtn"), stopBtn = $("stopBtn");
+  const loopChk = $("loopChk"), countInChk = $("countInChk");
+  const metroBtn = $("metroBtn"), syncChk = $("syncChk"), metroHint = $("metroHint");
+  const metroBpmEl = $("metroBpm"), metroLampsEl = $("metroLamps");
+  const metroLampEls = [...metroLampsEl.querySelectorAll(".lamp")];
+  const bpmMinus = $("bpmMinus"), bpmPlus = $("bpmPlus");
+  const METRO_HINT_DEFAULT = "可单独练节拍器；或直接按下方「播放节奏」，节拍器会与 4 小节节奏同步。";
+
+  let currentBars = [];
+  let statusText = "";
+
+  const randomModeSel = $("randomModeSel"), randomHint = $("randomHint"), randomRightBtn = $("randomRightBtn");
+  const RANDOM_UI = {
+    "1": { hint: "抽 1 小节，4 小节都弹同一句（初学推荐）", btn: "🎲 换 1 小节（×4）", status: "已换 1 小节（4 小节重复），按「播放节奏」试听。" },
+    "2": { hint: "抽 2 小节排成 A B A B（前两小节重复两遍）", btn: "🎲 换 2 小节（×2）", status: "已换 2 小节（A B A B），按「播放节奏」试听。" },
+    "4": { hint: "4 小节各自随机（每次都不一样）", btn: "🎲 换 4 小节", status: "已换 4 小节节奏，按「播放节奏」试听。" }
+  };
+  function updateRandomUi() {
+    const mode = randomModeSel.value;
+    const ui = RANDOM_UI[mode] || RANDOM_UI["1"];
+    randomHint.textContent = ui.hint;
+    randomRightBtn.textContent = ui.btn;
+  }
+  function makeRandomBars(mode) {
+    if (mode === "1") {
+      const a = RH.randomBar();
+      return [a, a, a, a].map(b => b.slice());
+    }
+    if (mode === "2") {
+      const a = RH.randomBar(), b = RH.randomBar();
+      return [a, b, a, b].map(x => x.slice());
+    }
+    return [RH.randomBar(), RH.randomBar(), RH.randomBar(), RH.randomBar()];
+  }
+
+  function setStatus(text, live) {
+    statusText = text;
+    playStatusEl.textContent = text;
+    playStatusEl.classList.toggle("live", !!live);
+  }
+
+  function renderBars() {
+    const mode = randomModeSel.value;
+    barsEl.innerHTML = currentBars.map((beats, i) => {
+      const svg = RH.barStripSVG(beats, { width: 620 });
+      const shareNote = mode === "2" ? `（与第 ${(i % 2) + 1}/${(i % 2) + 3} 小节共用）` : "";
+      return `<div class="bar-slot" data-bar="${i}">
+        <div class="bar-top">
+          <span class="bname">第 ${i + 1} 小节</span>
+          <span class="right">
+            <span class="bcode">${beats.join(" | ")}</span>
+            <button class="mini reroll" type="button" data-bar="${i}" title="换这一小节${shareNote}">↻ 换</button>
+          </span>
+        </div>
+        <div class="bar-svg">${svg}</div>
+      </div>`;
+    }).join("");
+
+    barsEl.querySelectorAll("button.reroll").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.bar);
+        if (playState.playing) stopPlayback(false);
+        const mode = randomModeSel.value;
+        if (mode === "1") {
+          const a = RH.randomBar();
+          currentBars = [a, a, a, a].map(b => b.slice());
+          renderBars();
+          setStatus("已换 1 小节（第 1–4 小节同步更新），按「播放节奏」试听。");
+        } else if (mode === "2") {
+          const newBar = RH.randomBar();
+          const pairStart = idx % 2; // 0: bars 1 & 3, 1: bars 2 & 4
+          currentBars[pairStart] = newBar.slice();
+          currentBars[pairStart + 2] = newBar.slice();
+          renderBars();
+          setStatus(`已换 ${pairStart === 0 ? "第 1 / 3" : "第 2 / 4"} 小节（成对同步），按「播放节奏」试听。`);
+        } else {
+          currentBars[idx] = RH.randomBar();
+          renderBars();
+          setStatus(`第 ${idx + 1} 小节已换，按「播放节奏」试听。`);
+        }
+      });
+    });
+  }
+
+  function randomRightAll(silent) {
+    if (playState.playing) stopPlayback(false);
+    const mode = randomModeSel.value;
+    currentBars = makeRandomBars(mode);
+    updateRandomUi();
+    renderBars();
+    if (!silent) setStatus((RANDOM_UI[mode] || RANDOM_UI["1"]).status);
+  }
+
+  /* ---------- shared audio engine: metronome + rhythm (same clock) ---------- */
+  let audioCtx = null;
+  let master = null;
+  let metroBus = null, rhythmBus = null;
+
+  /* volume controls: separate gains for metronome clicks and rhythm hits (stored as multipliers) */
+  const volState = { metro: 2, rhythm: 1 };
+  const metroVolEl = $("metroVol"), rhythmVolEl = $("rhythmVol");
+  const metroVolValEl = $("metroVolVal"), rhythmVolValEl = $("rhythmVolVal");
+  const VOL_KEY = "practiceStudioVolumes";
+  (function loadVolume() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(VOL_KEY) || "null");
+      if (saved && Number.isFinite(saved.metro)) volState.metro = Math.max(0, Math.min(3, saved.metro));
+      if (saved && Number.isFinite(saved.rhythm)) volState.rhythm = Math.max(0, Math.min(2, saved.rhythm));
+    } catch (e) {}
+    metroVolEl.value = String(Math.round(volState.metro * 100));
+    rhythmVolEl.value = String(Math.round(volState.rhythm * 100));
+    metroVolValEl.textContent = metroVolEl.value + "%";
+    rhythmVolValEl.textContent = rhythmVolEl.value + "%";
+  })();
+  function saveVolume() {
+    try { localStorage.setItem(VOL_KEY, JSON.stringify({ metro: volState.metro, rhythm: volState.rhythm })); } catch (e) {}
+  }
+  function applyVolume() {
+    if (metroBus) metroBus.gain.value = volState.metro;
+    if (rhythmBus) rhythmBus.gain.value = volState.rhythm;
+  }
+  metroVolEl.addEventListener("input", () => {
+    volState.metro = Math.max(0, Math.min(3, Number(metroVolEl.value) / 100));
+    metroVolValEl.textContent = metroVolEl.value + "%";
+    applyVolume(); saveVolume();
+  });
+  rhythmVolEl.addEventListener("input", () => {
+    volState.rhythm = Math.max(0, Math.min(2, Number(rhythmVolEl.value) / 100));
+    rhythmVolValEl.textContent = rhythmVolEl.value + "%";
+    applyVolume(); saveVolume();
+  });
+
+  const playState = {
+    playing: false, timer: null, raf: null, nodes: [],
+    firstBarTime: 0, nextIterTime: 0, loopDur: 0, barDur: 0, beatDur: 0,
+    snapshot: null, visBar: -2, visText: "", visBeat: -2, hasCountIn: false
+  };
+  const metroState = {
+    on: false, startTime: 0, beatDur: 0, nextBeatTime: 0, beatIndex: 0,
+    timer: null, raf: null, nodes: []
+  };
+  let shownLamp = -1;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    if (!master) {
+      master = audioCtx.createGain();
+      master.gain.value = 0.9;
+      master.connect(audioCtx.destination);
+    }
+    if (!metroBus) {
+      metroBus = audioCtx.createGain();
+      metroBus.gain.value = volState.metro;
+      metroBus.connect(master);
+    }
+    if (!rhythmBus) {
+      rhythmBus = audioCtx.createGain();
+      rhythmBus.gain.value = volState.rhythm;
+      rhythmBus.connect(master);
+    }
+  }
+  function releaseMasterIfIdle() {
+    if (!playState.playing && !metroState.on && master) {
+      try { if (metroBus) metroBus.disconnect(); if (rhythmBus) rhythmBus.disconnect(); master.disconnect(); } catch (e) {}
+      master = null; metroBus = null; rhythmBus = null;
+    }
+  }
+  function safeStopNodes(nodes) {
+    for (const n of nodes) { try { n.stop(); } catch (e) {} }
+  }
+  function showLamp(beatIdx) { // -1 = all off; 0..3 = beat 1..4
+    if (beatIdx === shownLamp) return;
+    shownLamp = beatIdx;
+    metroLampEls.forEach((el, i) => el.classList.toggle("on", i === beatIdx));
+  }
+
+  function scheduleHit(t, accent, bucket) {
+    const o1 = audioCtx.createOscillator();
+    const o2 = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o1.type = "triangle"; o1.frequency.setValueAtTime(accent ? 1280 : 940, t);
+    o2.type = "sine";     o2.frequency.setValueAtTime(accent ? 640 : 470, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(accent ? 0.5 : 0.36, t + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.085);
+    o1.connect(g); o2.connect(g); g.connect(rhythmBus);
+    o1.start(t); o2.start(t);
+    o1.stop(t + 0.1); o2.stop(t + 0.1);
+    bucket.push(o1, o2);
+  }
+
+  function scheduleClick(t, strong, bucket) {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(strong ? 1760 : 1320, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(strong ? 0.26 : 0.16, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+    o.connect(g); g.connect(metroBus);
+    o.start(t); o.stop(t + 0.05);
+    bucket.push(o);
+  }
+
+  /* ---------- standalone metronome ---------- */
+  function metroScheduler() {
+    if (!metroState.on) return;
+    const horizon = audioCtx.currentTime + 0.16;
+    while (metroState.nextBeatTime < horizon) {
+      const idx = metroState.beatIndex % 4;
+      scheduleClick(metroState.nextBeatTime, idx === 0, metroState.nodes);
+      metroState.nextBeatTime += metroState.beatDur;
+      metroState.beatIndex++;
+    }
+  }
+  function metroVisualTick() {
+    if (!metroState.on) return;
+    const now = audioCtx.currentTime;
+    if (now >= metroState.startTime) {
+      const beatPos = Math.floor((now - metroState.startTime) / metroState.beatDur);
+      showLamp(beatPos % 4);
+    }
+    metroState.raf = requestAnimationFrame(metroVisualTick);
+  }
+  function setMetroBtnIdle() {
+    metroBtn.disabled = false;
+    metroBtn.textContent = "▶ 开始节拍器";
+    metroBtn.classList.remove("on");
+  }
+  function startMetro() {
+    if (playState.playing) stopPlayback(false);
+    if (metroState.on) return;
+    ensureAudio();
+    const bpm = clampBpm(Number(bpmRange.value));
+    const beatDur = 60 / bpm;
+    const now = audioCtx.currentTime + 0.08;
+    metroState.on = true;
+    metroState.startTime = now;
+    metroState.beatDur = beatDur;
+    metroState.nextBeatTime = now;
+    metroState.beatIndex = 0;
+    metroState.nodes = [];
+    metroScheduler();
+    metroState.timer = setInterval(metroScheduler, 25);
+    metroState.raf = requestAnimationFrame(metroVisualTick);
+    metroBtn.disabled = false;
+    metroBtn.textContent = "■ 停止节拍器";
+    metroBtn.classList.add("on");
+    metroHint.textContent = `节拍器单独运行 · ${bpm} BPM（按下方「播放节奏」会由节奏播放接管，从第 1 拍重新同步）`;
+    setStatus(`节拍器 ${bpm} BPM 运行中。可直接按「播放节奏」让节拍器与节奏卡同步。`, true);
+  }
+  function stopMetro(clearUi) {
+    if (!metroState.on) return;
+    metroState.on = false;
+    if (metroState.timer) { clearInterval(metroState.timer); metroState.timer = null; }
+    if (metroState.raf) { cancelAnimationFrame(metroState.raf); metroState.raf = null; }
+    safeStopNodes(metroState.nodes);
+    metroState.nodes = [];
+    showLamp(-1);
+    if (clearUi !== false) {
+      setMetroBtnIdle();
+      metroHint.textContent = METRO_HINT_DEFAULT;
+    }
+    releaseMasterIfIdle();
+  }
+
+  /* ---------- 4-bar rhythm playback (with synced metronome clicks) ---------- */
+  function scheduleIteration(startTime, barsSnap, beatDur, barDur, useClick, bucket) {
+    for (let b = 0; b < 4; b++) {
+      for (let i = 0; i < 4; i++) {
+        const pat = barsSnap[b][i];
+        const div = pat.length;
+        const slotDur = beatDur / div;
+        for (let j = 0; j < div; j++) {
+          if (pat[j] === "X") {
+            const t = startTime + b * barDur + i * beatDur + j * slotDur;
+            scheduleHit(t, b === 0 && i === 0 && j === 0, bucket);
+          }
+        }
+        if (useClick) {
+          scheduleClick(startTime + b * barDur + i * beatDur, i === 0, bucket);
+        }
+      }
+    }
+  }
+
+  function tick() {
+    if (!playState.playing) return;
+    const now = audioCtx.currentTime;
+    if (loopChk.checked) {
+      if (now + 0.3 >= playState.nextIterTime) {
+        scheduleIteration(playState.nextIterTime, playState.snapshot, playState.beatDur, playState.barDur, syncChk.checked, playState.nodes);
+        playState.nextIterTime += playState.loopDur;
+      }
+    } else if (now >= playState.nextIterTime + 0.18) {
+      stopPlayback(false);
+      setStatus("播放结束。想再来一次就按「播放节奏」。");
+    }
+  }
+
+  function visualTick() {
+    if (!playState.playing) return;
+    const now = audioCtx.currentTime;
+    let barIdx = -1, beatIdx = -1, text = "";
+    if (now < playState.firstBarTime) {
+      if (playState.hasCountIn) {
+        const remain = playState.firstBarTime - now;
+        const k = Math.max(0, Math.min(3, 3 - Math.floor(remain / playState.beatDur)));
+        beatIdx = k;
+        text = `预备拍 ${k + 1} / 4`;
+      } else {
+        text = "准备…";
+      }
+      barIdx = -1;
+    } else {
+      const elapsed = (now - playState.firstBarTime) % playState.loopDur;
+      barIdx = Math.floor(elapsed / playState.barDur);
+      beatIdx = Math.floor((elapsed % playState.barDur) / playState.beatDur);
+      text = `播放中 · 第 ${barIdx + 1} 小节 · 第 ${beatIdx + 1} 拍`;
+    }
+    if (text !== playState.visText) {
+      playState.visText = text;
+      setStatus(text, true);
+    }
+    if (beatIdx !== playState.visBeat) {
+      playState.visBeat = beatIdx;
+      showLamp(beatIdx); // count-in or bars: 0..3, same beat the metronome click plays on
+    }
+    if (barIdx !== playState.visBar) {
+      playState.visBar = barIdx;
+      barsEl.querySelectorAll(".bar-slot").forEach((el, i) => el.classList.toggle("playing", i === barIdx));
+    }
+    playState.raf = requestAnimationFrame(visualTick);
+  }
+
+  function startPlayback() {
+    if (metroState.on) stopMetro(false); // rhythm transport takes over; clicks become part of rhythm playback
+    if (playState.playing) stopPlayback(false);
+    ensureAudio();
+
+    const bpm = clampBpm(Number(bpmRange.value));
+    const beatDur = 60 / bpm;
+    const barDur = beatDur * 4;
+    const loopDur = barDur * 4;
+    const now = audioCtx.currentTime + 0.1;
+    let firstBarTime = now;
+    const hasCountIn = countInChk.checked;
+
+    playState.nodes = [];
+    playState.visBar = -2;
+    playState.visText = "";
+    playState.visBeat = -2;
+    showLamp(-1);
+
+    if (hasCountIn) {
+      for (let k = 0; k < 4; k++) scheduleClick(now + k * beatDur, k === 0, playState.nodes);
+      firstBarTime = now + 4 * beatDur;
+    }
+
+    playState.snapshot = currentBars.map(b => b.slice());
+    playState.beatDur = beatDur;
+    playState.barDur = barDur;
+    playState.loopDur = loopDur;
+    playState.firstBarTime = firstBarTime;
+    playState.nextIterTime = firstBarTime + loopDur;
+    playState.hasCountIn = hasCountIn;
+    playState.playing = true;
+
+    scheduleIteration(firstBarTime, playState.snapshot, beatDur, barDur, syncChk.checked, playState.nodes);
+    playState.timer = setInterval(tick, 40);
+    playState.raf = requestAnimationFrame(visualTick);
+
+    playBtn.disabled = true;
+    playBtn.classList.add("active");
+    stopBtn.disabled = false;
+    playBtn.textContent = "▶ 播放中…";
+    metroBtn.disabled = true;
+    metroBtn.classList.remove("on");
+    metroBtn.textContent = "跟随节奏中…";
+    syncChk.disabled = true;
+    metroHint.textContent = syncChk.checked
+      ? `节拍器与下方 4 小节同步 · ${bpm} BPM`
+      : `未开同步：只播放节奏卡（拍灯仍同步） · ${bpm} BPM`;
+    setStatus(hasCountIn ? "预备拍…" : "准备…", true);
+  }
+
+  function stopPlayback(clearStatus) {
+    if (!playState.playing) return;
+    playState.playing = false;
+    if (playState.timer) { clearInterval(playState.timer); playState.timer = null; }
+    if (playState.raf) { cancelAnimationFrame(playState.raf); playState.raf = null; }
+    safeStopNodes(playState.nodes);
+    playState.nodes = [];
+    barsEl.querySelectorAll(".bar-slot.playing").forEach(el => el.classList.remove("playing"));
+    showLamp(-1);
+    playBtn.disabled = false;
+    playBtn.classList.remove("active");
+    playBtn.textContent = "▶ 播放节奏";
+    stopBtn.disabled = true;
+    syncChk.disabled = false;
+    setMetroBtnIdle();
+    metroHint.textContent = METRO_HINT_DEFAULT;
+    playState.visBar = -2;
+    playState.visBeat = -2;
+    if (clearStatus !== false) setStatus("已停止，按「播放节奏」重新开始。");
+    releaseMasterIfIdle();
+  }
+
+  /* ---------- tempo & transport listeners ---------- */
+  function clampBpm(v) {
+    if (!Number.isFinite(v)) return 76;
+    return Math.max(40, Math.min(180, Math.round(v)));
+  }
+  function setBpm(value) {
+    const bpm = clampBpm(value);
+    if (Number(bpmRange.value) === bpm) {
+      bpmVal.textContent = bpm;
+      metroBpmEl.textContent = bpm;
+      return;
+    }
+    const wasMetro = metroState.on;
+    const wasRhythm = playState.playing;
+    if (wasMetro) stopMetro(true);
+    if (wasRhythm) stopPlayback(false);
+    bpmRange.value = bpm;
+    bpmVal.textContent = bpm;
+    metroBpmEl.textContent = bpm;
+    if (wasMetro) setStatus(`速度改为 ${bpm} BPM，节拍器已停止，按「开始节拍器」重新开始。`);
+    else if (wasRhythm) setStatus(`速度改为 ${bpm} BPM，播放已停止，按「播放节奏」重新开始。`);
+    else setStatus(`速度 ${bpm} BPM。`);
+  }
+
+  playBtn.addEventListener("click", startPlayback);
+  stopBtn.addEventListener("click", () => stopPlayback(true));
+  metroBtn.addEventListener("click", () => {
+    if (playState.playing) return;
+    if (metroState.on) { stopMetro(true); setStatus("节拍器已停止。"); }
+    else startMetro();
+  });
+  bpmRange.addEventListener("input", () => setBpm(Number(bpmRange.value)));
+  bpmMinus.addEventListener("click", () => setBpm(Number(bpmRange.value) - 1));
+  bpmPlus.addEventListener("click", () => setBpm(Number(bpmRange.value) + 1));
+  loopChk.addEventListener("change", () => {
+    if (playState.playing) {
+      setStatus(loopChk.checked ? "循环已开启。" : "循环已关闭，本轮结束后停止。", true);
+    }
+  });
+
+  /* ============================================================
+     RANDOM ALL
+     ============================================================ */
+  $("randomAllBtn").addEventListener("click", () => {
+    if (playState.playing) stopPlayback(false);
+    randomLeft();
+    randomRightAll(true);
+    setStatus(`已随机抽一套：${LH.pretty(currentLeft.tonic)} ${currentLeft.mode.name}（${currentLeft.kind === "low" ? "LOW" : "HIGH"}）+ 下面 4 小节。按「播放节奏」试听。`);
+  });
+  randomRightBtn.addEventListener("click", () => randomRightAll(false));
+  randomModeSel.addEventListener("change", () => {
+    randomRightAll(false);
+    setStatus(`随机变化长度：${RANDOM_UI[randomModeSel.value].hint}。已换新组合，按「播放节奏」试听。`);
+  });
+
+  /* ---------- teacher-feedback presets ---------- */
+  const PRESETS = {
+    lock16:   ["XXXX", "XXXX", "XXXX", "XXXX"],
+    eighths:  ["XX", "XX", "XX", "XX"],
+    triplets: ["XXX", "XXX", "XXX", "XXX"],
+    switch:   [
+      ["XX","XX","XX","XX"],
+      ["XXX","XXX","XXX","XXX"],
+      ["XXXX","XXXX","XXXX","XXXX"],
+      ["XX","XXX","XXXX","XX"]
+    ]
+  };
+  function applyPreset(name) {
+    if (name === "mixed") { randomRightAll(false); return; }
+    const preset = PRESETS[name];
+    if (!preset) return;
+    if (playState.playing) stopPlayback(false);
+    if (name === "switch") {
+      currentBars = preset.map(bar => bar.slice());
+    } else {
+      currentBars = [preset.slice(), preset.slice(), preset.slice(), preset.slice()];
+    }
+    renderBars();
+    const text = name === "triplets"
+      ? "三连音锁拍：4 小节连续八分三连音。先把速度降到 50–56 BPM，按 1-trip-let 数拍；每拍 3 个等距音，别越弹越快；录一条听第 4 小节还贴不贴节拍器。"
+      : name === "switch"
+        ? "细分切换（DBX 通用手型）：第 1 小节八分 → 第 2 小节三连音 → 第 3 小节十六分 → 第 4 小节拍内混合。右手保持同一个双逃逸交替手型，只换细分不换握法；先 50–56 BPM。"
+        : name === "lock16"
+          ? "16 分锁拍：4 小节连续十六分音符。先慢速（55–65 BPM），贴着节拍器弹；录一条听听第 4 小节有没有漂。"
+          : "八分直拍：4 小节连续八分音符，按「播放节奏」开始。";
+    setStatus(text);
+  }
+  document.querySelectorAll("[data-preset]").forEach(btn => {
+    btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
+  });
+
+  /* ============================================================
+     简洁 / 详细 显示模式
+     ============================================================ */
+  const modeSimpleBtn = $("modeSimpleBtn"), modeDetailBtn = $("modeDetailBtn");
+  function applyDisplayMode(mode, save) {
+    const simple = mode === "simple";
+    document.body.classList.toggle("simple-mode", simple);
+    document.body.classList.toggle("detail-mode", !simple);
+    modeSimpleBtn.classList.toggle("active", simple);
+    modeDetailBtn.classList.toggle("active", !simple);
+    modeSimpleBtn.setAttribute("aria-pressed", simple ? "true" : "false");
+    modeDetailBtn.setAttribute("aria-pressed", simple ? "false" : "true");
+    if (save) { try { localStorage.setItem("practiceStudioMode", simple ? "simple" : "detail"); } catch (e) {} }
+    if (simple && typeof window.scrollTo === "function") { try { window.scrollTo(0, 0); } catch (e) {} }
+  }
+  modeSimpleBtn.addEventListener("click", () => applyDisplayMode("simple", true));
+  modeDetailBtn.addEventListener("click", () => applyDisplayMode("detail", true));
+  (function initDisplayMode() {
+    let saved = null;
+    try { saved = localStorage.getItem("practiceStudioMode"); } catch (e) {}
+    const fallback = (window.innerWidth || 1200) <= 760 ? "simple" : "detail";
+    applyDisplayMode(saved === "simple" || saved === "detail" ? saved : fallback, false);
+  })();
+
+  /* ============================================================
+     INIT
+     ============================================================ */
+  renderLeft();
+  updateRandomUi();
+  currentBars = makeRandomBars(randomModeSel.value);
+  renderBars();
+})();
+</script>
+</body>
+</html>

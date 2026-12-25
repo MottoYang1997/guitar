@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>和弦进行练习台 · Progression Studio</title>
+<style>
+  :root{
+    --ink:#2a2622;
+    --muted:#72675a;
+    --soft:#9a8c7c;
+    --line:#d9cdbb;
+    --paper:#f3ede3;
+    --panel:rgba(255,253,248,.86);
+    --green:#2f6f5e;
+    --green-d:#24584b;
+    --root:#1f6a56;
+    --guide:#c2410c;
+    --tone:#2f6fb0;
+    --amber:#b7791f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:
+      radial-gradient(1000px 520px at 8% -8%, #fff9ee 0%, transparent 58%),
+      radial-gradient(900px 520px at 100% 0%, #edf4fb 0%, transparent 48%),
+      var(--paper);
+  }
+  button,select,input{font:inherit}
+  button{cursor:pointer}
+  a{color:inherit}
+  .wrap{max-width:1480px;margin:0 auto;padding:22px 20px 54px}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+  .brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+  .brand h1{margin:0;font-size:clamp(22px,2.6vw,32px);letter-spacing:-.01em}
+  .brand .sub{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+  .top-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .keyhint{font-size:12px;color:var(--muted);font-weight:600}
+  .btn{
+    border:1px solid var(--line);border-radius:11px;padding:9px 13px;font-weight:800;font-size:13.5px;
+    background:#fffdf8;color:var(--ink);box-shadow:0 1px 0 rgba(70,55,35,.06);
+    transition:filter .15s ease,transform .08s ease,box-shadow .15s ease;text-decoration:none;display:inline-flex;align-items:center;gap:6px;
+    white-space:nowrap;flex:0 0 auto;
+  }
+  .btn:hover{filter:brightness(.985);box-shadow:0 4px 12px rgba(70,55,35,.10)}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;filter:none;transform:none}
+
+  /* ---------- two panels ---------- */
+  .studio{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(380px,.88fr);gap:18px;align-items:start}
+  .panel{
+    background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px 18px 18px;
+    box-shadow:0 10px 30px rgba(70,55,35,.08);backdrop-filter:blur(8px);min-width:0;
+  }
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .panel-head h2{margin:0;font-size:18px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--green)}
+  .right-panel .dot{background:var(--amber)}
+  .pill{
+    font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:#fffdf8;white-space:nowrap;
+  }
+
+  /* ---------- left panel controls ---------- */
+  .controls{display:grid;grid-template-columns:1fr 1.35fr 1.35fr auto;gap:8px 10px;align-items:end}
+  .field{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--muted);min-width:0}
+  .field select{
+    width:100%;min-width:0;font-size:13px;font-weight:700;color:var(--ink);
+    padding:8px 26px 8px 9px;border:1px solid #cfc3b0;border-radius:9px;background:#fffdf8;
+    appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,#7b6e5e 50%),linear-gradient(135deg,#7b6e5b 50%,transparent 50%);
+    background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .controls .btn{height:36px;white-space:nowrap;padding:0 12px}
+
+  /* ---------- current chord/scale banner ---------- */
+  .current-banner{
+    display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;
+    margin-top:12px;padding:10px 14px;border-radius:16px;
+    background:linear-gradient(135deg,#fffdf9,#f7f0e4);border:1px solid #e2d7c6;
+  }
+  .cb-kicker{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+  .cb-chord{font-family:Georgia,"Times New Roman",serif;font-size:42px;font-weight:800;line-height:1.05;color:var(--root);letter-spacing:-.02em;white-space:nowrap}
+  .cb-scale{font-family:Georgia,"Times New Roman",serif;font-size:23px;font-weight:800;line-height:1.15;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cb-deg{font-size:13.5px;font-weight:700;color:#5c5145;margin-top:2px}
+  .cb-syl{font-size:12px;font-weight:600;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cb-targets{text-align:right;max-width:220px}
+  .ct-label{font-size:10.5px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+  .ct-notes{font-size:16px;font-weight:800;color:var(--guide);line-height:1.3;margin-top:2px;white-space:normal}
+
+  /* ---------- fretboard ---------- */
+  .board-wrap{position:relative;margin-top:10px;border-radius:16px;overflow:hidden;background:#faf5ec;border:1px solid #e4d9c8}
+  .board-wrap.switch #fretboard{animation:boardSwitch .22s ease}
+  @keyframes boardSwitch{0%{opacity:.35;transform:translateY(3px)}100%{opacity:1;transform:translateY(0)}}
+  #fretboard{padding:4px 4px 0}
+  #fretboard svg{display:block;width:100%;height:auto}
+  .board-blind{
+    display:none;position:absolute;inset:0;background:
+      repeating-linear-gradient(135deg, rgba(47,111,94,.07) 0 14px, transparent 14px 28px), #fbf6ed;
+    align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:6px;
+    font-size:20px;font-weight:800;color:var(--green-d);padding:20px;
+  }
+  .board-blind span{font-size:13.5px;font-weight:600;color:var(--muted);max-width:560px;line-height:1.6}
+  .board-wrap.blind #fretboard{visibility:hidden}
+  .board-wrap.blind .board-blind{display:flex}
+
+  .legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:9px;font-size:12px;font-weight:600;color:var(--muted)}
+  .legend .dot{width:11px;height:11px;border-radius:50%;display:inline-block;vertical-align:-1px;margin-right:4px;border:1px solid transparent}
+  .legend .dot.root{background:var(--root)} .legend .dot.guide{background:var(--guide)} .legend .dot.tone{background:var(--tone)} .legend .dot.scale{background:#fffdf8;border-color:#c9bca8}
+  .legend .legend-tip{color:var(--soft);font-weight:600}
+  .board-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:8px}
+  .chk{display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none;white-space:nowrap;font-size:12.5px;color:var(--muted);font-weight:700}
+  .chk input{accent-color:var(--green);width:15px;height:15px;margin:0}
+  .scale-hint{font-size:12px;color:var(--muted);font-weight:600;line-height:1.55;flex:1 1 280px;text-align:right}
+
+  /* ---------- right panel ---------- */
+  .transport{
+    display:flex;flex-wrap:wrap;align-items:center;gap:9px 12px;
+    padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fffdf8;margin-bottom:11px;
+  }
+  .bpm{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .bpm input[type=range]{width:108px;accent-color:var(--green);cursor:pointer}
+  .bpm #bpmVal{display:inline-block;min-width:26px;text-align:right;font-size:16px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+  .stepbtn{
+    width:28px;height:28px;border-radius:50%;border:1px solid #d3c6b3;background:#fffdf8;
+    font-size:17px;font-weight:800;line-height:1;color:var(--ink);display:grid;place-items:center;padding:0;flex:0 0 auto;
+  }
+  .stepbtn:hover{background:#f5eee2}
+  .stepbtn:active{transform:translateY(1px)}
+
+  /* ---------- display mode switch ---------- */
+  .mode-switch{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid #d7cbb8;border-radius:11px;background:#efe7da}
+  .mode-btn{border:none;background:transparent;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:800;color:#7a6e60;line-height:1.2}
+  .mode-btn.active{background:#fffdf8;color:var(--ink);box-shadow:0 1px 4px rgba(70,55,35,.16)}
+  .btn.blind-quick{padding:7px 11px;font-size:13px}
+  .btn.blind-quick.on{background:var(--green);border-color:var(--green-d);color:#fff}
+  .simple-only{display:none}
+  .btn.play{background:var(--green);border-color:var(--green-d);color:#fff;padding:8px 14px}
+  .btn.play.active{background:#1f4d42}
+  .btn.stop{background:#fff;color:#8a3a2b;border-color:#e2c4ba}
+  .transport .sep{width:1px;align-self:stretch;background:var(--line);margin:0 1px}
+  .mini-lamps{display:inline-flex;gap:4px;align-items:center}
+  .mini-lamp{
+    width:25px;height:25px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:800;
+    background:#f1eadf;border:1px solid #ded2c0;color:#968875;transition:all .05s ease;
+  }
+  .mini-lamp.on{background:var(--green);border-color:var(--green-d);color:#fff;transform:scale(1.08)}
+  .mini-lamp[data-beat="1"].on{background:var(--guide);border-color:#9e3410}
+
+  .prog-info{margin:2px 2px 10px}
+  .prog-info h3{margin:0 0 3px;font-size:17px;letter-spacing:-.01em}
+  .prog-info p{margin:0;font-size:12.5px;line-height:1.6;color:var(--muted);font-weight:600}
+
+  .timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .bar-card{
+    position:relative;text-align:left;border:1.5px solid #e0d5c4;border-radius:13px;background:#fffdf9;
+    padding:8px 9px 9px;display:flex;flex-direction:column;gap:2px;min-width:0;min-height:82px;
+    transition:border-color .12s ease,box-shadow .15s ease,transform .1s ease,background .12s ease;
+  }
+  .bar-card:hover{background:#fffaf1;border-color:#d3c4ad}
+  .bar-card.selected{border-color:#9bb5a9;box-shadow:inset 0 0 0 2px rgba(47,111,94,.14)}
+  .bar-card.playing{
+    border-color:#e0a43a;background:#fffaf0;
+    box-shadow:0 0 0 3px rgba(242,183,5,.28), 0 8px 18px rgba(70,55,35,.13);transform:translateY(-1px);
+  }
+  .bar-num{font-size:10.5px;font-weight:800;letter-spacing:.03em;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-card.playing .bar-num{color:#9a5b00}
+  .bar-chord{font-family:Georgia,"Times New Roman",serif;font-size:22px;font-weight:800;line-height:1.1;color:var(--root);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-scale{font-size:10.5px;font-weight:700;color:#6a5e51;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .right-foot{margin-top:11px;display:flex;flex-direction:column;gap:4px}
+  #playStatus{font-size:13px;font-weight:800;color:var(--ink);line-height:1.5}
+  #playStatus.live{color:#9a5b00}
+  .universe{font-size:11.5px;color:var(--soft);font-weight:600;line-height:1.5}
+  .notes-box{
+    margin-top:12px;padding:10px 12px;border:1px solid #e4d2b8;border-radius:13px;background:#fff7ea;
+    font-size:12.5px;line-height:1.65;color:#5c4a35;font-weight:600;
+  }
+  .notes-box b{color:#9a3d0e}
+
+  footer.pagefoot{
+    margin-top:18px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;
+    color:var(--soft);font-size:12px;line-height:1.6;
+  }
+  footer.pagefoot a{color:var(--muted);font-weight:700;text-decoration:none;border-bottom:1px dotted #b9ab97}
+  footer.pagefoot a:hover{color:var(--ink)}
+  code.k{background:#efe7da;border:1px solid #d7cbb8;border-radius:5px;padding:1px 5px;font-size:11.5px}
+
+  /* ============================================================
+     简洁模式（练习视图）：只保留当前和弦/调式、指板、播放、小节进度
+     ============================================================ */
+  body.simple-mode .controls,
+  body.simple-mode .board-panel .panel-head,
+  body.simple-mode .right-panel .panel-head,
+  body.simple-mode .prog-info,
+  body.simple-mode .board-foot,
+  body.simple-mode .right-foot,
+  body.simple-mode .notes-box,
+  body.simple-mode footer.pagefoot,
+  body.simple-mode .topbar .keyhint,
+  body.simple-mode .brand .sub,
+  body.simple-mode .legend-tip,
+  body.simple-mode .transport .sep,
+  body.simple-mode .transport .chk,
+  body.simple-mode .transport input[type=range],
+  body.simple-mode .bpm-label,
+  body.simple-mode .bpm-unit,
+  body.simple-mode .bar-roman{display:none !important}
+
+  body.simple-mode .panel{padding:13px 15px}
+  body.simple-mode .current-banner{margin-top:0;padding:12px 16px;gap:14px 18px}
+  body.simple-mode .cb-kicker{font-size:12.5px}
+  body.simple-mode .cb-chord{font-size:52px}
+  body.simple-mode .cb-scale{font-size:28px}
+  body.simple-mode .cb-deg{font-size:16px}
+  body.simple-mode .cb-syl{font-size:14px}
+  body.simple-mode .ct-label{font-size:12px}
+  body.simple-mode .ct-notes{font-size:21px}
+  body.simple-mode .ct-label{font-size:12px}
+  body.simple-mode .bpm{gap:6px;font-size:14px}
+  body.simple-mode .stepbtn{width:30px;height:30px;font-size:19px}
+  body.simple-mode .bpm #bpmVal{font-size:21px;min-width:32px}
+  body.simple-mode .mini-lamps{gap:4px}
+  body.simple-mode .mini-lamp{width:28px;height:28px;font-size:13.5px;border-radius:8px}
+  body.simple-mode .transport{margin-bottom:11px;justify-content:center;flex-wrap:nowrap;gap:8px;padding:9px 10px}
+  body.simple-mode .transport .btn.play{padding:9px 15px;font-size:15px}
+  body.simple-mode .transport .btn.stop{padding:9px 13px;font-size:14px}
+  body.simple-mode .legend{font-size:13px;gap:5px 14px;margin-top:10px}
+  body.simple-mode .legend .dot{width:13px;height:13px;margin-right:5px}
+  body.simple-mode .timeline{gap:9px}
+  body.simple-mode .bar-card{padding:9px 10px 10px;min-height:88px;border-radius:14px}
+  body.simple-mode .bar-num{font-size:12px}
+  body.simple-mode .bar-chord{font-size:25px}
+  body.simple-mode .bar-scale{font-size:12px}
+  body.simple-mode .studio{grid-template-columns:minmax(0,1.2fr) minmax(340px,.8fr)}
+
+  /* 平板横屏、小笔记本：左右两块并排；竖向空间尽量不滚动 */
+  @media (min-width: 901px) and (max-width: 1180px){
+    .studio{grid-template-columns:minmax(0,1.2fr) minmax(330px,.8fr);gap:14px}
+    .wrap{padding:14px 14px 30px}
+    .panel{padding:12px 14px 14px}
+    .controls{grid-template-columns:1fr 1.3fr 1.3fr;gap:7px 8px}
+    .controls .btn{grid-column:1 / -1;justify-self:start;height:32px}
+    .timeline{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+    .bar-card{padding:6px 6px 7px;min-height:70px}
+    .bar-chord{font-size:18px}
+    .bar-scale{font-size:9.5px}
+    .notes-box{font-size:11.5px;padding:8px 10px}
+    .bpm input[type=range]{width:82px}
+    body.simple-mode .transport{flex-wrap:nowrap;gap:6px;padding:8px 9px}
+  }
+
+  /* 平板竖屏（768–900 宽）：上下排列，可滚动；详细/简洁均可用 */
+  @media (max-width: 900px){
+    .wrap{padding:12px 12px 34px}
+    .topbar{gap:8px;margin-bottom:10px}
+    .topbar .keyhint{display:none}
+    .brand .sub{display:none}
+    .top-actions{gap:6px}
+    .studio{grid-template-columns:minmax(0,1fr);gap:12px}
+    .controls{grid-template-columns:1fr 1.3fr 1.3fr}
+    .controls .btn{grid-column:1 / -1;justify-self:start;height:34px}
+    .timeline{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+    .scale-hint{text-align:left}
+  }
+
+  /* 手机竖屏：单列上下排列；简洁模式一屏不滚动 */
+  @media (max-width: 760px){
+    .wrap{padding:10px 10px 34px}
+    .topbar{gap:6px;margin-bottom:9px;flex-wrap:nowrap;align-items:center}
+    .brand h1{font-size:19px}
+    .brand .sub{display:none}
+    .top-actions{gap:5px;flex-wrap:nowrap;margin-left:auto}
+    .top-actions .btn{padding:6px 8px;font-size:12px}
+    .mode-btn{padding:5px 9px;font-size:12px}
+    .back-text{display:none}
+    .btn.blind-quick{padding:6px 8px}
+    .studio{grid-template-columns:minmax(0,1fr);gap:10px}
+    .panel{padding:12px 11px 13px;border-radius:16px}
+    .controls{grid-template-columns:1fr 1fr}
+    .controls .btn{grid-column:1 / -1}
+    .current-banner{grid-template-columns:auto minmax(0,1fr);gap:6px 10px;padding:8px 10px}
+    .cb-chord{font-size:34px}
+    .cb-targets{grid-column:1 / -1;text-align:left;max-width:none;display:flex;align-items:baseline;gap:8px}
+    .ct-label{display:inline}
+    .timeline{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+    .bar-card{min-height:72px}
+    .transport{padding:8px 9px;gap:7px 9px}
+    .bpm input[type=range]{width:96px}
+    .legend{font-size:11px;gap:4px 10px}
+    .legend .legend-tip{flex-basis:100%}
+
+    /* 手机 · 简洁模式：一屏，不滚动 */
+    body.simple-mode{height:100dvh;overflow:hidden}
+    body.simple-mode .wrap{height:100dvh;max-width:none;padding:8px 10px;display:flex;flex-direction:column;overflow:hidden}
+    body.simple-mode .topbar{flex:0 0 auto;margin-bottom:6px}
+    body.simple-mode .brand h1{font-size:16px}
+    body.simple-mode .studio{display:flex;flex-direction:column;gap:7px;flex:1 1 auto;min-height:0}
+    body.simple-mode .panel{padding:8px 9px;border-radius:14px;box-shadow:0 4px 14px rgba(70,55,35,.07)}
+    body.simple-mode .board-panel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+    body.simple-mode .current-banner{margin-top:0;padding:7px 9px;border-radius:11px;gap:6px 8px;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
+    body.simple-mode .cb-chord{font-size:31px}
+    body.simple-mode .cb-kicker{font-size:10px;letter-spacing:.02em}
+    body.simple-mode .cb-scale{font-size:17px}
+    body.simple-mode .cb-deg{font-size:11.5px;margin-top:1px}
+    body.simple-mode .cb-syl{display:none}
+    body.simple-mode .cb-targets{grid-column:auto;text-align:right;max-width:124px;display:block}
+    body.simple-mode .ct-label{display:none}
+    body.simple-mode .ct-notes{font-size:14px;margin-top:0;line-height:1.25}
+    body.simple-mode .board-wrap{margin-top:6px;border-radius:12px;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
+    body.simple-mode #fretboard{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:1px}
+    body.simple-mode #fretboard svg{width:100%;height:100%;max-width:100%;max-height:100%;display:block}
+    body.simple-mode .legend{margin-top:5px;font-size:11.5px;gap:3px 8px;justify-content:center;flex:0 0 auto;line-height:1.3}
+    body.simple-mode .legend .dot{width:10px;height:10px;margin-right:3px}
+    body.simple-mode .legend .legend-tip{display:none}
+    body.simple-mode .right-panel{flex:0 0 auto;padding:7px 8px 8px}
+    body.simple-mode .transport{margin-bottom:6px;padding:7px 7px;gap:6px;border-radius:11px;flex-wrap:nowrap;justify-content:center}
+    body.simple-mode .bpm{gap:4px}
+    body.simple-mode .bpm #bpmVal{font-size:19px;min-width:25px}
+    body.simple-mode .stepbtn{width:29px;height:29px;font-size:19px}
+    body.simple-mode .transport .btn.play{padding:8px 12px;font-size:14.5px}
+    body.simple-mode .transport .btn.stop{padding:8px 11px;font-size:14px}
+    body.simple-mode .mini-lamps{gap:3px}
+    body.simple-mode .mini-lamp{width:23px;height:23px;font-size:12px;border-radius:7px}
+    /* 手机简洁模式：只显示当前可用的播放/停止按钮，把空间让给文字和拍灯 */
+    body.simple-mode:not(.playing) #stopBtn{display:none !important}
+    body.simple-mode.playing #playBtn{display:none !important}
+    body.simple-mode .timeline{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+    body.simple-mode .bar-card{min-height:0;padding:4px 4px 5px;border-radius:9px;gap:0}
+    body.simple-mode .bar-num{font-size:9px;letter-spacing:0}
+    body.simple-mode .bar-chord{font-size:19px}
+    body.simple-mode .bar-scale{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <h1>和弦进行练习台</h1>
+      <span class="sub">Progression Studio · 和弦 × 调式 × 动态指板</span>
+    </div>
+    <div class="top-actions">
+      <span class="keyhint">典型进行固定选单，不用自己输入和弦；指板随小节自动切换</span>
+      <div class="mode-switch" role="group" aria-label="显示模式">
+        <button id="modeSimpleBtn" class="mode-btn" type="button" aria-pressed="false" title="手机一屏练习视图，只保留关键信息">简洁</button>
+        <button id="modeDetailBtn" class="mode-btn" type="button" aria-pressed="true" title="显示全部选项、说明和提示">详细</button>
+      </div>
+      <button id="blindQuickBtn" class="btn blind-quick" type="button" aria-pressed="false" title="隐藏指板（盲弹 / 凭记忆即兴）">🙈 盲弹</button>
+      <a class="btn back-btn" href="index.html"><span class="back-arrow">←</span><span class="back-text">主页（选择练习台）</span></a>
+    </div>
+  </header>
+
+  <main class="studio">
+    <!-- ================= LEFT ================= -->
+    <section class="panel board-panel" aria-label="左手调式指板">
+      <div class="panel-head">
+        <h2><span class="dot"></span>左手 · 调式指板</h2>
+        <span class="pill" id="editPill">当前编辑：第 1 小节</span>
+      </div>
+
+      <div class="controls">
+        <label class="field">调 / KEY
+          <select id="keySel" aria-label="选择调"></select>
+        </label>
+        <label class="field">典型进行 / PROGRESSION
+          <select id="progSel" aria-label="选择典型和弦进行"></select>
+        </label>
+        <label class="field">本小节调式 / MODE
+          <select id="scaleSel" aria-label="选择当前小节的调式"></select>
+        </label>
+        <button id="resetScaleBtn" class="btn" type="button" title="把当前进行的每个和弦恢复为推荐调式">恢复推荐调式</button>
+      </div>
+
+      <div class="current-banner">
+        <div class="cb-chordbox">
+          <span class="cb-kicker" id="cbKicker">第 1 小节 · ii7</span>
+          <div class="cb-chord" id="cbChord">Dm7</div>
+        </div>
+        <div class="cb-scalebox">
+          <div class="cb-scale" id="cbScale">D Dorian</div>
+          <div class="cb-deg" id="cbDeg">1 2 ♭3 4 5 6 ♭7</div>
+          <div class="cb-syl" id="cbSyl">do · re · me · fa · sol · la · te</div>
+        </div>
+        <div class="cb-targets">
+          <div class="ct-label">目标音（3 / 7）</div>
+          <div class="ct-notes" id="cbTargets">F（♭3）· C（♭7）</div>
+        </div>
+      </div>
+
+      <div class="board-wrap" id="boardWrap">
+        <div id="fretboard" class="fretboard"></div>
+        <div class="board-blind" id="boardBlind">
+          🙈 盲弹模式
+          <span>先听伴奏 → 回想这个和弦该用的调式和目标音 → 即兴；想不起来再取消「隐藏指板」。</span>
+        </div>
+      </div>
+
+      <div class="legend" aria-label="指板图例">
+        <span><i class="dot root"></i>根音（do）</span>
+        <span><i class="dot guide"></i>3 / 7 目标音</span>
+        <span><i class="dot tone"></i>其他和弦音</span>
+        <span><i class="dot scale"></i>调式内音（经过 / 色彩）</span>
+        <span class="legend-tip">圆点内：上 = 音名，下 = 首调唱名；0–11 品，1 弦在上。</span>
+      </div>
+
+      <div class="board-foot">
+        <label class="chk"><input type="checkbox" id="blindChk"> 隐藏指板（盲弹 / 凭记忆即兴）</label>
+        <div class="scale-hint" id="scaleHint"></div>
+      </div>
+    </section>
+
+    <!-- ================= RIGHT ================= -->
+    <section class="panel right-panel" aria-label="和弦进行试听">
+      <div class="panel-head">
+        <h2><span class="dot"></span>和弦进行 · 试听与循环</h2>
+        <span class="pill" id="progPill">4 小节</span>
+      </div>
+
+      <div class="transport">
+        <div class="bpm" role="group" aria-label="速度">
+          <span class="bpm-label">速度</span>
+          <input id="bpmRange" type="range" min="40" max="140" step="1" value="60" aria-label="速度 BPM">
+          <button id="bpmMinus" class="stepbtn" type="button" aria-label="降低速度">−</button>
+          <span id="bpmVal">60</span>
+          <button id="bpmPlus" class="stepbtn" type="button" aria-label="提高速度">+</button>
+          <span class="bpm-unit">BPM</span>
+        </div>
+        <span class="sep" aria-hidden="true"></span>
+        <button id="playBtn" class="btn play" type="button">▶ 播放进行</button>
+        <button id="stopBtn" class="btn stop" type="button" disabled>■ 停止</button>
+        <span class="sep" aria-hidden="true"></span>
+        <span class="mini-lamps" id="miniLamps" aria-label="当前拍">
+          <span class="mini-lamp" data-beat="1">1</span>
+          <span class="mini-lamp" data-beat="2">2</span>
+          <span class="mini-lamp" data-beat="3">3</span>
+          <span class="mini-lamp" data-beat="4">4</span>
+        </span>
+        <label class="chk"><input type="checkbox" id="loopChk" checked> 循环</label>
+        <label class="chk"><input type="checkbox" id="countInChk" checked> 预备拍</label>
+        <label class="chk"><input type="checkbox" id="clickChk" checked> 节拍器</label>
+      </div>
+
+      <div class="prog-info">
+        <h3 id="progName">大调 ii–V–I</h3>
+        <p id="progDesc"></p>
+      </div>
+
+      <div class="timeline" id="timeline" aria-live="polite"></div>
+
+      <div class="right-foot">
+        <div id="playStatus">选好进行 → 点「播放进行」。慢速先看指板：每个小节开始时指板会自动切到当前和弦的调式，绿色是根音，红色是 3 / 7 目标音。熟了就勾「隐藏指板」凭记忆即兴。</div>
+        <div class="universe">伴奏为 Web Audio 合成的和弦铺底 + 节拍器，只用于练耳 / 练拍，不是真实吉他音色。</div>
+      </div>
+
+      <div class="notes-box">
+        <b>怎么练：</b> 从 <code class="k">基础班衔接</code> 的进行开始，速度 50–60 BPM。第一遍只看根音和红色目标音（3 / 7），第二遍加入蓝色和弦音，最后用白色调式音连接。点右侧任意小节可以选它，再用上方「本小节调式」换一种色彩（例如 G7 换 Altered / Lydian Dominant）；熟练后勾「隐藏指板（盲弹）」，只靠听伴奏即兴。<br>
+        <b>右手：</b>即兴单音线条用<b>双逃逸（DBX）交替拨弦</b>作通用手型——拨片近垂直、手腕走浅弧线，上下拨都轻越弦，换弦不用提前规划拨片倾斜；这个页面不需要加 pickslanting 说明。
+      </div>
+    </section>
+  </main>
+
+  <footer class="pagefoot">
+    <div>典型进行分级参考：基础班衔接（大调基础 / 流行）→ 进阶班核心（ii–V–I、小调 ii–V–i、turnaround）→ 调式 / 布鲁斯。选单固定，不开放自由输入，减少选择负担。</div>
+    <div>调式与和弦对应参考：Open Music Theory 的 chord-scale 表、Jazz Guitar Books 音阶表。</div>
+  </footer>
+</div>
+
+<script src="chord-engine.js"></script>
+<script>
+(() => {
+  "use strict";
+  const CE = window.ChordEngine;
+  const $ = id => document.getElementById(id);
+
+  const CAT_ORDER = ["基础班衔接", "进阶班核心", "调式色彩", "布鲁斯"];
+
+  /* ============================================================
+     DOM refs
+     ============================================================ */
+  const keySel = $("keySel"), progSel = $("progSel"), scaleSel = $("scaleSel");
+  const resetScaleBtn = $("resetScaleBtn");
+  const editPill = $("editPill");
+  const cbKicker = $("cbKicker"), cbChord = $("cbChord"), cbScale = $("cbScale"), cbDeg = $("cbDeg"), cbSyl = $("cbSyl"), cbTargets = $("cbTargets");
+  const boardWrap = $("boardWrap"), fretboardEl = $("fretboard");
+  const blindChk = $("blindChk"), scaleHint = $("scaleHint");
+  const progPill = $("progPill"), progName = $("progName"), progDesc = $("progDesc");
+  const timelineEl = $("timeline");
+  const bpmRange = $("bpmRange"), bpmVal = $("bpmVal"), bpmMinus = $("bpmMinus"), bpmPlus = $("bpmPlus");
+  const modeSimpleBtn = $("modeSimpleBtn"), modeDetailBtn = $("modeDetailBtn"), blindQuickBtn = $("blindQuickBtn");
+  const phoneMq = window.matchMedia("(max-width: 760px)");
+  let boardVertical = phoneMq.matches;
+  function renderBoard(bar) {
+    const opts = { big: displayMode === "simple" };
+    fretboardEl.innerHTML = boardVertical ? CE.fretboardVerticalSVG(bar, opts) : CE.fretboardSVG(bar, opts);
+  }
+  const playBtn = $("playBtn"), stopBtn = $("stopBtn");
+  const loopChk = $("loopChk"), countInChk = $("countInChk"), clickChk = $("clickChk");
+  const playStatusEl = $("playStatus");
+  const miniLampEls = [...$("miniLamps").querySelectorAll(".mini-lamp")];
+
+  /* ============================================================
+     state
+     ============================================================ */
+  let overrides = {};          // per-bar scale overrides { barIndex: scaleId }
+  let currentBars = [];
+  let selectedBar = 0;
+
+  /* ============================================================
+     populate selects
+     ============================================================ */
+  CE.KEY_ORDER.forEach(k => {
+    const o = document.createElement("option");
+    o.value = k; o.textContent = `${k} 为主音（${k} 大调 / ${k} 小调）`;
+    keySel.appendChild(o);
+  });
+  keySel.value = "C";
+
+  // group progressions by category
+  const grouped = new Map();
+  CE.PROGRESSIONS.forEach(p => {
+    if (!grouped.has(p.category)) grouped.set(p.category, []);
+    grouped.get(p.category).push(p);
+  });
+  CAT_ORDER.forEach(cat => {
+    if (!grouped.has(cat)) return;
+    const og = document.createElement("optgroup");
+    og.label = cat;
+    grouped.get(cat).forEach(p => {
+      const o = document.createElement("option");
+      o.value = p.id;
+      o.textContent = `${p.name} · ${p.bars.length} 小节`;
+      og.appendChild(o);
+    });
+    progSel.appendChild(og);
+  });
+  progSel.value = "ii-V-I";
+
+  function getProg() {
+    return CE.PROGRESSIONS.find(p => p.id === progSel.value) || CE.PROGRESSIONS[0];
+  }
+
+  /* ============================================================
+     render left panel / timeline
+     ============================================================ */
+  function setStatus(text, live) {
+    playStatusEl.textContent = text;
+    playStatusEl.classList.toggle("live", !!live);
+  }
+
+  function rebuild(scrollToBar) {
+    currentBars = CE.buildBars(keySel.value, progSel.value, overrides);
+    if (selectedBar >= currentBars.length) selectedBar = 0;
+    if (selectedBar < 0) selectedBar = 0;
+    const prog = getProg();
+    progPill.textContent = `${currentBars.length} 小节`;
+    progName.textContent = prog.name;
+    progDesc.textContent = prog.desc;
+    renderTimeline();
+    showBar(scrollToBar ? selectedBar : selectedBar, false);
+  }
+
+  function renderTimeline() {
+    timelineEl.innerHTML = currentBars.map((b, i) => `
+      <button class="bar-card${i === selectedBar ? " selected" : ""}" type="button" data-bar="${i}" title="点击选择第 ${i + 1} 小节">
+        <span class="bar-num"><span class="bar-n">第 ${i + 1} 小节</span><span class="bar-roman"> · ${b.roman}</span></span>
+        <span class="bar-chord">${b.chordSymbol}</span>
+        <span class="bar-scale">${b.rootPretty} ${shortScale(b.scale.name)}</span>
+      </button>`).join("");
+
+    timelineEl.querySelectorAll(".bar-card").forEach(card => {
+      card.addEventListener("click", () => {
+        const idx = Number(card.dataset.bar);
+        if (playState.playing) stopPlayback(false);
+        selectedBar = idx;
+        showBar(idx, true);
+        setStatus(`已选择第 ${idx + 1} 小节（${currentBars[idx].chordSymbol} → ${currentBars[idx].rootPretty} ${currentBars[idx].scale.name}）。可换上方调式，或按「播放进行」。`);
+      });
+    });
+  }
+
+  const SHORT_SCALE = {
+    "Phrygian Dominant": "Phrygian Dom.",
+    "Lydian Dominant": "Lydian Dom.",
+    "Half-Whole Diminished": "Half-Whole Dim.",
+    "Locrian ♮2": "Locrian ♮2"
+  };
+  function shortScale(name) { return SHORT_SCALE[name] || name; }
+
+  function renderScaleSelect(bar) {
+    scaleSel.innerHTML = "";
+    bar.allowedScales.forEach(id => {
+      const sc = CE.SCALES[id];
+      const o = document.createElement("option");
+      o.value = id;
+      const star = id === bar.recommendedScaleId ? "★ 推荐 · " : "";
+      const zhShort = sc.zh.replace(/（[^）]*）/g, "");
+      o.textContent = `${star}${bar.rootPretty} ${sc.name}（${zhShort}）· ${sc.deg.join(" ")}`;
+      scaleSel.appendChild(o);
+    });
+    scaleSel.value = bar.scaleId;
+  }
+
+  function showBar(idx, animate) {
+    if (!currentBars.length) return;
+    idx = Math.max(0, Math.min(currentBars.length - 1, idx));
+    const bar = currentBars[idx];
+    selectedBar = idx;
+
+    cbKicker.textContent = `第 ${idx + 1} / ${currentBars.length} 小节 · ${bar.roman}`;
+    cbChord.textContent = bar.chordSymbol;
+    cbScale.textContent = `${bar.rootPretty} ${bar.scale.name}`;
+    cbDeg.textContent = bar.scale.deg.join(" ");
+    cbSyl.textContent = bar.scale.syl.join(" · ");
+    cbTargets.textContent = bar.guideNotes.map(g => `${g.note.pretty}（${g.label}）`).join(" · ");
+
+    const charTxt = bar.charNotes.map(n => `${n.pretty}（${n.deg}）`).join("、");
+    scaleHint.textContent = `${bar.scale.zh}：${bar.scale.hint} 特性音：${charTxt}。`;
+
+    renderBoard(bar);
+    renderScaleSelect(bar);
+
+    if (animate) {
+      boardWrap.classList.remove("switch");
+      void boardWrap.offsetWidth;
+      boardWrap.classList.add("switch");
+    }
+
+    timelineEl.querySelectorAll(".bar-card").forEach((el, i) => {
+      el.classList.toggle("selected", i === idx);
+    });
+    if (!playState.playing) {
+      editPill.textContent = `当前编辑：第 ${idx + 1} 小节`;
+      timelineEl.querySelectorAll(".bar-card").forEach((el, i) => el.classList.toggle("playing", false));
+    }
+  }
+
+  /* ============================================================
+     interactions: key / progression / mode
+     ============================================================ */
+  function changeKeyOrProg() {
+    if (playState.playing) stopPlayback(false);
+    overrides = {};
+    selectedBar = 0;
+    rebuild(false);
+    const prog = getProg();
+    setStatus(`已切换到「${prog.name}」（${keySel.value} 为主音）。点任意小节看它的和弦与调式，按「播放进行」开始。`);
+  }
+  keySel.addEventListener("change", changeKeyOrProg);
+  progSel.addEventListener("change", changeKeyOrProg);
+
+  scaleSel.addEventListener("change", () => {
+    const bar = currentBars[selectedBar];
+    if (!bar) return;
+    if (playState.playing) stopPlayback(false);
+    overrides[selectedBar] = scaleSel.value;
+    currentBars = CE.buildBars(keySel.value, progSel.value, overrides);
+    renderTimeline();
+    showBar(selectedBar, true);
+    const b = currentBars[selectedBar];
+    setStatus(`第 ${selectedBar + 1} 小节 ${b.chordSymbol} 的调式改为 ${b.rootPretty} ${b.scale.name}。按「播放进行」试听（播放中会自动切回推荐之外的这次选择）。`);
+  });
+
+  resetScaleBtn.addEventListener("click", () => {
+    if (playState.playing) stopPlayback(false);
+    overrides = {};
+    rebuild(false);
+    setStatus("已恢复所有小节的推荐调式。");
+  });
+
+  function applyBlindState(announce) {
+    const on = blindChk.checked;
+    boardWrap.classList.toggle("blind", on);
+    blindQuickBtn.classList.toggle("on", on);
+    blindQuickBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    if (announce) {
+      if (on) setStatus("盲弹模式：只听伴奏，凭记忆想当前和弦的调式与目标音。");
+      else setStatus("已显示指板。");
+    }
+  }
+  blindChk.addEventListener("change", () => applyBlindState(true));
+  blindQuickBtn.addEventListener("click", () => {
+    blindChk.checked = !blindChk.checked;
+    applyBlindState(true);
+  });
+
+  /* ---------- 简洁 / 详细 模式 ---------- */
+  let displayMode = "detail";
+  function applyDisplayMode(mode, save) {
+    displayMode = mode === "simple" ? "simple" : "detail";
+    document.body.classList.toggle("simple-mode", displayMode === "simple");
+    document.body.classList.toggle("detail-mode", displayMode === "detail");
+    modeSimpleBtn.classList.toggle("active", displayMode === "simple");
+    modeDetailBtn.classList.toggle("active", displayMode === "detail");
+    modeSimpleBtn.setAttribute("aria-pressed", displayMode === "simple" ? "true" : "false");
+    modeDetailBtn.setAttribute("aria-pressed", displayMode === "detail" ? "true" : "false");
+    if (save) { try { localStorage.setItem("progStudioMode", displayMode); } catch (e) {} }
+    if (currentBars.length) renderBoard(currentBars[selectedBar]);
+    if (displayMode === "simple" && typeof window.scrollTo === "function") { try { window.scrollTo(0, 0); } catch (e) {} }
+  }
+  modeSimpleBtn.addEventListener("click", () => applyDisplayMode("simple", true));
+  modeDetailBtn.addEventListener("click", () => applyDisplayMode("detail", true));
+  try {
+    const saved = localStorage.getItem("progStudioMode");
+    applyDisplayMode(saved === "simple" || saved === "detail" ? saved : (phoneMq.matches ? "simple" : "detail"), false);
+  } catch (e) {
+    applyDisplayMode(phoneMq.matches ? "simple" : "detail", false);
+  }
+
+  function handlePhoneMqChange() {
+    const nextVertical = phoneMq.matches;
+    if (nextVertical !== boardVertical) {
+      boardVertical = nextVertical;
+      if (currentBars.length) renderBoard(currentBars[selectedBar]);
+    }
+  }
+  if (phoneMq.addEventListener) phoneMq.addEventListener("change", handlePhoneMqChange);
+  else if (phoneMq.addListener) phoneMq.addListener(handlePhoneMqChange);
+
+  /* ============================================================
+     audio: synth backing chords + metronome, synced fretboard switching
+     ============================================================ */
+  let audioCtx = null, master = null;
+  const playState = {
+    playing: false, timer: null, raf: null, nodes: [],
+    firstBarTime: 0, nextIterTime: 0, loopDur: 0, barDur: 0, beatDur: 0,
+    snapshot: null, visBar: -2, visBeat: -2, visText: "", hasCountIn: false
+  };
+  let shownLamp = -1;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    if (!master) {
+      master = audioCtx.createGain();
+      master.gain.value = 0.85;
+      master.connect(audioCtx.destination);
+    }
+  }
+  function releaseMasterIfIdle() {
+    if (!playState.playing && master) {
+      try { master.disconnect(); } catch (e) {}
+      master = null;
+    }
+  }
+  function safeStopNodes(nodes) {
+    for (const n of nodes) { try { n.stop(); } catch (e) {} }
+  }
+  function showLamp(beatIdx) {
+    if (beatIdx === shownLamp) return;
+    shownLamp = beatIdx;
+    miniLampEls.forEach((el, i) => el.classList.toggle("on", i === beatIdx));
+  }
+  function clampBpm(v) {
+    if (!Number.isFinite(v)) return 60;
+    return Math.max(40, Math.min(140, Math.round(v)));
+  }
+
+  function scheduleClick(t, strong, bucket) {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(strong ? 1700 : 1280, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(strong ? 0.22 : 0.13, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + 0.05);
+    bucket.push(o);
+  }
+
+  function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+  // warm electric-piano / pad-ish voice for one chord tone
+  function scheduleTone(midi, t, dur, gain, bucket) {
+    const f = midiHz(midi);
+    const g = audioCtx.createGain();
+    const o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator();
+    o1.type = "triangle"; o1.frequency.setValueAtTime(f, t);
+    o2.type = "sine";     o2.frequency.setValueAtTime(f * 2, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.018);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0001, gain * 0.48), t + Math.min(0.55, dur * 0.5));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o1.connect(g); o2.connect(g); g.connect(master);
+    o1.start(t); o2.start(t);
+    o1.stop(t + dur + 0.03); o2.stop(t + dur + 0.03);
+    bucket.push(o1, o2);
+  }
+
+  function scheduleChordBar(barStart, bar, beatDur, barDur, bucket) {
+    const { bass, upper } = CE.chordAudioNotes(bar);
+    const tones = upper; // root, 3rd, 5th, 7th
+
+    // bass root (one octave below root)
+    scheduleTone(bass, barStart, barDur * 0.96, 0.16, bucket);
+
+    // strummed chord at beat 1
+    tones.forEach((midi, i) => {
+      scheduleTone(midi, barStart + i * 0.018, barDur * 0.96, 0.082, bucket);
+    });
+
+    // soft comping re-attack on beat 3 (half-note feel)
+    const t3 = barStart + 2 * beatDur;
+    tones.slice(1).forEach((midi, i) => {
+      scheduleTone(midi, t3 + i * 0.014, beatDur * 1.7, 0.042, bucket);
+    });
+  }
+
+  function scheduleIteration(startTime, barsSnap, beatDur, barDur, useClick, bucket) {
+    barsSnap.forEach((bar, b) => {
+      const barStart = startTime + b * barDur;
+      scheduleChordBar(barStart, bar, beatDur, barDur, bucket);
+      if (useClick) {
+        for (let i = 0; i < 4; i++) scheduleClick(barStart + i * beatDur, i === 0, bucket);
+      }
+    });
+  }
+
+  function tick() {
+    if (!playState.playing) return;
+    const now = audioCtx.currentTime;
+    if (loopChk.checked) {
+      if (now + 0.35 >= playState.nextIterTime) {
+        scheduleIteration(playState.nextIterTime, playState.snapshot, playState.beatDur, playState.barDur, clickChk.checked, playState.nodes);
+        playState.nextIterTime += playState.loopDur;
+      }
+    } else if (now >= playState.nextIterTime + 0.2) {
+      stopPlayback(false);
+      setStatus("播放结束。想再来一次就按「播放进行」。");
+    }
+  }
+
+  function visualTick() {
+    if (!playState.playing) return;
+    const now = audioCtx.currentTime;
+    let barIdx = -1, beatIdx = -1, text = "";
+    if (now < playState.firstBarTime) {
+      if (playState.hasCountIn) {
+        const remain = playState.firstBarTime - now;
+        const k = Math.max(0, Math.min(3, 3 - Math.floor(remain / playState.beatDur)));
+        beatIdx = k;
+        text = `预备拍 ${k + 1} / 4 · 下一小节：第 1 小节 ${currentBars[0].chordSymbol} → ${currentBars[0].rootPretty} ${currentBars[0].scale.name}`;
+      } else {
+        text = "准备…";
+      }
+      barIdx = -1;
+    } else {
+      const elapsed = (now - playState.firstBarTime) % playState.loopDur;
+      barIdx = Math.floor(elapsed / playState.barDur);
+      if (barIdx >= currentBars.length) barIdx = currentBars.length - 1;
+      beatIdx = Math.floor((elapsed % playState.barDur) / playState.beatDur);
+      const bar = currentBars[barIdx];
+      text = `播放中 · 第 ${barIdx + 1} / ${currentBars.length} 小节 · ${bar.chordSymbol} → ${bar.rootPretty} ${bar.scale.name} · 第 ${beatIdx + 1} 拍`;
+    }
+    if (text !== playState.visText) {
+      playState.visText = text;
+      setStatus(text, true);
+    }
+    if (beatIdx !== playState.visBeat) {
+      playState.visBeat = beatIdx;
+      showLamp(beatIdx);
+    }
+    if (barIdx !== playState.visBar) {
+      playState.visBar = barIdx;
+      timelineEl.querySelectorAll(".bar-card").forEach((el, i) => el.classList.toggle("playing", i === barIdx));
+      if (barIdx >= 0) {
+        showBar(barIdx, true);
+        editPill.textContent = `播放中：第 ${barIdx + 1} 小节`;
+      }
+    }
+    playState.raf = requestAnimationFrame(visualTick);
+  }
+
+  function startPlayback() {
+    if (playState.playing) stopPlayback(false);
+    ensureAudio();
+
+    const bpm = clampBpm(Number(bpmRange.value));
+    const beatDur = 60 / bpm;
+    const barDur = beatDur * 4;
+    const loopDur = barDur * currentBars.length;
+    const now = audioCtx.currentTime + 0.1;
+    let firstBarTime = now;
+    const hasCountIn = countInChk.checked;
+
+    playState.nodes = [];
+    playState.visBar = -2;
+    playState.visBeat = -2;
+    playState.visText = "";
+    showLamp(-1);
+
+    if (hasCountIn) {
+      for (let k = 0; k < 4; k++) scheduleClick(now + k * beatDur, k === 0, playState.nodes);
+      firstBarTime = now + 4 * beatDur;
+    }
+
+    playState.snapshot = currentBars.map(b => b);
+    playState.beatDur = beatDur;
+    playState.barDur = barDur;
+    playState.loopDur = loopDur;
+    playState.firstBarTime = firstBarTime;
+    playState.nextIterTime = firstBarTime + loopDur;
+    playState.hasCountIn = hasCountIn;
+    playState.playing = true;
+
+    scheduleIteration(firstBarTime, playState.snapshot, beatDur, barDur, clickChk.checked, playState.nodes);
+    playState.timer = setInterval(tick, 40);
+    playState.raf = requestAnimationFrame(visualTick);
+
+    selectedBar = 0;
+    showBar(0, false);
+    editPill.textContent = "播放中：第 1 小节";
+    timelineEl.querySelectorAll(".bar-card").forEach((el, i) => el.classList.toggle("playing", false));
+
+    document.body.classList.add("playing");
+    playBtn.disabled = true;
+    playBtn.classList.add("active");
+    stopBtn.disabled = false;
+    playBtn.textContent = "▶ 播放中…";
+    setStatus(hasCountIn ? "预备拍…" : "准备…", true);
+  }
+
+  function stopPlayback(clearStatus) {
+    if (!playState.playing) return;
+    playState.playing = false;
+    if (playState.timer) { clearInterval(playState.timer); playState.timer = null; }
+    if (playState.raf) { cancelAnimationFrame(playState.raf); playState.raf = null; }
+    safeStopNodes(playState.nodes);
+    playState.nodes = [];
+    timelineEl.querySelectorAll(".bar-card.playing").forEach(el => el.classList.remove("playing"));
+    showLamp(-1);
+    document.body.classList.remove("playing");
+    playBtn.disabled = false;
+    playBtn.classList.remove("active");
+    playBtn.textContent = "▶ 播放进行";
+    stopBtn.disabled = true;
+    playState.visBar = -2;
+    playState.visBeat = -2;
+    editPill.textContent = `当前编辑：第 ${selectedBar + 1} 小节`;
+    if (clearStatus !== false) setStatus("已停止。点右侧任意小节选择它，按「播放进行」重新开始。");
+    releaseMasterIfIdle();
+  }
+
+  playBtn.addEventListener("click", startPlayback);
+  stopBtn.addEventListener("click", () => stopPlayback(true));
+
+  function applyBpm(value) {
+    const bpm = clampBpm(value);
+    const changed = Number(bpmRange.value) !== bpm;
+    bpmRange.value = bpm;
+    bpmVal.textContent = bpm;
+    if (changed) {
+      if (playState.playing) stopPlayback(false);
+      setStatus(`速度 ${bpm} BPM。按「播放进行」开始。`);
+    }
+  }
+  bpmRange.addEventListener("input", () => applyBpm(Number(bpmRange.value)));
+  bpmMinus.addEventListener("click", () => applyBpm(Number(bpmRange.value) - 1));
+  bpmPlus.addEventListener("click", () => applyBpm(Number(bpmRange.value) + 1));
+
+  loopChk.addEventListener("change", () => {
+    if (playState.playing) {
+      setStatus(loopChk.checked ? "循环已开启。" : "循环已关闭，本轮结束后停止。", true);
+    }
+  });
+
+  /* ============================================================
+     init
+     ============================================================ */
+  applyBlindState(false);
+  rebuild(false);
+})();
+</script>
+</body>
+</html>

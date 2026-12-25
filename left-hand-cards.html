@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>左手调式卡片 · Left-Hand Mode Cards</title>
+<style>
+  :root{
+    --ink:#2a2622;
+    --muted:#6f665b;
+    --paper:#f4efe6;
+    --low:#1d6fb8;
+    --high:#c2410c;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #fff9ee 0%, transparent 55%),
+      radial-gradient(900px 500px at 100% 0%, #eef5fb 0%, transparent 45%),
+      var(--paper);
+    min-height:100vh;
+  }
+  main{max-width:1220px;margin:0 auto;padding:26px 18px 60px}
+
+  /* ---------- page header & controls ---------- */
+  .page-head{margin-bottom:18px}
+  .page-head h1{
+    font-size:clamp(22px,3vw,32px);
+    margin:0 0 6px;
+    letter-spacing:-.01em;
+    display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;
+  }
+  .page-head h1 span{font-size:.52em;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+  .page-head p{margin:0;color:var(--muted);line-height:1.55;max-width:920px;font-size:14px}
+  .intro{margin:0 0 8px}
+  .intro summary{
+    cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;
+    font-size:13.5px;font-weight:700;color:#5b5146;line-height:1.4;padding:2px 0;
+  }
+  .intro summary::-webkit-details-marker{display:none}
+  .intro summary::before{content:"▸";font-size:12px;color:#8a7d6c;transition:transform .15s ease}
+  .intro[open] summary::before{transform:rotate(90deg)}
+  .intro p{margin:4px 0 2px;color:var(--muted);line-height:1.55;max-width:920px;font-size:13.5px}
+
+  .controls{
+    display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;
+    margin-top:16px;padding:12px 14px;border:1px solid #d9cfbf;border-radius:14px;
+    background:rgba(255,253,248,.78);backdrop-filter:blur(6px);
+  }
+  .controls label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+  .controls select{
+    font:inherit;font-size:14px;font-weight:600;color:var(--ink);
+    padding:8px 30px 8px 11px;border:1px solid #cfc3b0;border-radius:9px;background:#fffdf8;
+    min-width:130px;cursor:pointer;
+  }
+  .controls button{
+    font:inherit;font-size:14px;font-weight:700;color:#fff;
+    padding:9px 14px;border-radius:9px;border:1px solid transparent;cursor:pointer;
+    background:#2f6f5e;transition:transform .08s ease,filter .15s ease;
+  }
+  .controls button:hover{filter:brightness(1.07)}
+  .controls button:active{transform:translateY(1px)}
+  .controls button.alt{background:#3b3630}
+  .toast{
+    margin-top:10px;min-height:24px;font-size:14px;font-weight:600;color:#1f4d41;
+  }
+  .toast.empty{display:none}
+
+  .brightness{
+    display:flex;flex-wrap:wrap;align-items:center;gap:7px;
+    margin-top:14px;font-size:13px;
+  }
+  .brightness .b-label{font-weight:800;color:#5b5146;letter-spacing:.03em}
+  .brightness .b-chain{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+  .brightness .b-chip{
+    display:inline-flex;align-items:baseline;gap:5px;
+    padding:4px 9px;border-radius:999px;background:#fffdf8;border:1px solid #d9cfbf;
+    font-weight:700;color:#3d362f;line-height:1.2;
+  }
+  .brightness .b-chip b{font-family:Georgia,serif;font-size:13px}
+  .brightness .b-chip small{font-size:10px;color:#8a7d6c;font-weight:600}
+  .brightness .b-arrow{color:#a39582;font-weight:800}
+
+  /* ---------- card grid ---------- */
+  #cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));
+    gap:14px;
+    justify-content:center;
+    align-items:start;
+    margin:14px auto 0;
+    max-width:1320px;
+  }
+
+  /* ---------- a single card (responsive screen-first layout, tight whitespace) ---------- */
+  .card{
+    position:relative;
+    width:100%;
+    max-width:430px;
+    justify-self:center;
+    font-size:13.8px;
+    padding:.5em .42em .48em;
+    border-radius:1.05em;
+    background:
+      radial-gradient(120% 80% at 50% 0%, #ffffff 0%, #fbf6ec 62%, #f2eadc 100%);
+    border:1px solid #d8ccb8;
+    box-shadow:0 .5em 1.2em rgba(50,40,25,.14), 0 .08em .2em rgba(50,40,25,.10);
+    display:flex;flex-direction:column;
+    overflow:hidden;
+    scroll-margin:18px;
+  }
+  .card::after{
+    content:"";position:absolute;left:0;right:0;top:0;height:.3em;
+    background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 55%, white));
+    pointer-events:none;
+  }
+  .card.picked{
+    outline:.24em solid #f2b705;
+    outline-offset:.18em;
+    box-shadow:0 .9em 1.8em rgba(50,40,25,.26);
+    animation:pick .35s ease;
+  }
+  @keyframes pick{0%{transform:scale(.97) rotate(-.6deg)}100%{transform:scale(1) rotate(0)}}
+
+  .corner{
+    position:absolute;z-index:2;
+    display:flex;flex-direction:column;align-items:center;line-height:1.02;
+    color:var(--suit);font-weight:800;max-width:8.6em;
+  }
+  .corner.tl{top:.86em;left:.72em}
+  .corner .roman-label{font-size:.66em;letter-spacing:.1em;color:var(--muted);line-height:1.1;margin-top:.22em}
+  .corner .roman{display:flex;align-items:baseline;justify-content:center;gap:.1em;font-family:Georgia,"Times New Roman",serif;font-weight:800;line-height:1.02;color:var(--suit);letter-spacing:-.01em;white-space:nowrap}
+  .corner .roman b{font-size:1.2em;font-weight:800}
+  .corner .roman i{font-style:normal;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-size:.86em;font-weight:800;letter-spacing:0}
+  .corner .ext{font-size:.76em;font-weight:700;color:var(--muted);line-height:1.1;letter-spacing:.02em;white-space:nowrap}
+
+  .card-head{
+    position:relative;z-index:1;
+    padding:0 4.7em;
+    min-height:6.85em; /* reserves room for the 6-line top-left corner block above the fretboard */
+    display:flex;flex-direction:column;justify-content:center;
+    text-align:center;
+    flex:0 0 auto;
+  }
+  .kicker{
+    font-size:.72em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:.2em;line-height:1.2;
+  }
+  .card-head h2{
+    margin:0;font-size:2.1em;line-height:1.02;letter-spacing:-.02em;font-weight:800;
+    font-family:Georgia,"Times New Roman",serif;white-space:nowrap;
+  }
+  .card-head h2 .tonic{color:var(--accent)}
+  .card-head .sub{
+    margin-top:.24em;font-size:.82em;line-height:1.22;color:#554b41;font-weight:700;
+    white-space:nowrap;
+  }
+
+  .board-wrap{
+    flex:0 0 auto;
+    display:block;
+    padding:.14em 0 .06em;
+  }
+  .board-wrap svg{width:100%;height:auto;display:block}
+
+  .card-foot{
+    flex:0 0 auto;
+    border-top:.07em dashed #cdbfa9;
+    padding-top:.42em;
+    text-align:center;
+  }
+  .syl{
+    font-size:1em;font-weight:800;color:var(--ink);line-height:1.25;
+    letter-spacing:.01em;white-space:nowrap;
+    display:inline-flex;align-items:center;justify-content:center;gap:.3em;max-width:100%;
+    padding:.26em .75em;border-radius:999px;
+    background:color-mix(in srgb, var(--suit) 9%, #fffdf8);
+    border:.075em solid color-mix(in srgb, var(--suit) 36%, #fffdf8);
+  }
+  .syl.many{font-size:.9em;letter-spacing:-.01em}
+  .syl.full{font-size:.92em;letter-spacing:.01em}
+  .syl .tag{
+    display:inline-block;flex:0 0 auto;white-space:nowrap;font-size:.66em;font-weight:800;letter-spacing:.08em;
+    color:#fff;background:var(--suit);border-radius:.45em;padding:.16em .45em .2em;
+    vertical-align:0;
+  }
+  .card-foot .meta{font-size:.93em;color:var(--ink);margin-top:.34em;font-weight:700;line-height:1.25}
+  .card-foot .meta2{font-size:.84em;color:#685d50;margin-top:.2em;line-height:1.25;font-weight:600}
+  .footrow{
+    display:flex;justify-content:center;align-items:center;gap:.55em;flex-wrap:wrap;
+    margin-top:.22em;font-size:.83em;color:#685d50;line-height:1.25;font-weight:700;
+  }
+  .footrow .grp{
+    font-weight:800;color:var(--suit);letter-spacing:.04em;white-space:nowrap;
+  }
+
+  @media (min-width:641px) and (max-width:1024px){ .card{font-size:14.2px} }
+  @media (min-width:1025px) and (max-width:1170px){ .card{font-size:14.6px} }
+  @media (max-width:640px){ .card{font-size:13px} }
+  @media (max-width:420px){ .card{font-size:12.8px} }
+
+  /* ---------- explanation / position map ---------- */
+  .notes{
+    margin-top:34px;padding:18px 20px;border:1px solid #d9cfbf;border-radius:16px;
+    background:rgba(255,253,248,.72);
+    font-size:14px;line-height:1.65;color:#463f37;
+  }
+  .notes h3{margin:0 0 8px;font-size:16px}
+  .notes ol,.notes ul{margin:6px 0 0;padding-left:1.35em}
+  .notes li{margin:3px 0}
+  .notes .tablewrap{overflow-x:auto;margin-top:12px}
+  table.pos{
+    border-collapse:collapse;width:100%;min-width:860px;font-size:12.5px;background:#fffdf8;
+    border:1px solid #d9cfbf;border-radius:10px;overflow:hidden;
+  }
+  table.pos th,table.pos td{padding:7px 9px;border-bottom:1px solid #e7ded0;text-align:left}
+  table.pos th{background:#f3ecdf;font-size:12px;letter-spacing:.03em;color:#5b5146}
+  table.pos tr:last-child td{border-bottom:none}
+  table.pos .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+  .kbd{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
+    background:#efe7da;border:1px solid #d7cbb8;border-radius:5px;padding:1px 5px;
+  }
+
+  /* ---------- phone compaction: cards show up sooner, fewer blank areas ---------- */
+  @media (max-width:640px){
+    main{padding:16px 14px 44px}
+    .page-head{margin-bottom:8px}
+    .page-head h1{font-size:24px;margin-bottom:2px}
+    .intro summary{font-size:13px}
+    .controls{margin-top:10px;padding:10px 11px;gap:8px 9px}
+    .controls label{flex:1 1 100%;font-size:10.5px}
+    .controls select{width:100%;min-width:0;font-size:15px;padding:9px 30px 9px 11px}
+    .controls button{flex:1 1 auto;font-size:13.5px;padding:9px 9px;white-space:nowrap}
+    .brightness{margin-top:9px;gap:4px 5px;font-size:11px;flex-wrap:wrap}
+    .brightness .b-label{flex:0 0 auto;font-size:11.5px}
+    .brightness .b-chain{flex-wrap:wrap;gap:4px}
+    .brightness .b-chip{white-space:nowrap;padding:2px 7px;gap:3px}
+    .brightness .b-chip b{font-size:11px}
+    .brightness .b-chip small{font-size:9.5px}
+    .brightness .b-arrow{font-size:11px}
+    #cards{margin-top:10px;gap:11px}
+  }
+
+  /* ---------- print ---------- */
+  @media print{
+    @page{size:A4 portrait;margin:8mm}
+    html,body{background:#fff !important}
+    body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    main{max-width:none;margin:0;padding:0}
+    .no-print{display:none !important}
+    #cards{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:3mm;
+      justify-content:center;
+      align-items:start;
+      margin:0;max-width:none;
+    }
+    .card{
+      width:100%;max-width:none;font-size:8.3px;
+      box-shadow:none !important;
+      break-inside:avoid;page-break-inside:avoid;
+    }
+    .card.picked{outline:none}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="page-head no-print">
+    <h1>左手调式卡片 <span>Left-Hand Mode Cards</span></h1>
+    <details class="intro">
+      <summary>说明：固定 do = 主音 · 7 个平行调式 × 三音一弦把位 · 每主音 35 张（点开看详情）</summary>
+      <p>
+      <b>固定 do = 主音</b>：同一主音下的 7 个平行调式（Lydian / Ionian / Mixolydian / Dorian / Aeolian / Phrygian / Locrian）× 三音一弦把位。每个把位拆成 <b>4 个相邻三弦组合</b>（6·5·4 / 5·4·3 / 4·3·2 / 3·2·1）+ <b>1 张全把位 6→1（18 音）</b>。每张三弦卡片在 3 根有效弦上各放 <b>3 个音</b>（共 9 音，第 9 音越过八度）；每张图都画出 <b>完整 6 根弦</b>，只高亮并标注有效弦上的音。每个调式出现 5 次，<b>每个主音共 35 张</b>；12 个主音（do = C … do = B）都能生成。<br>
+      <span style="color:#72675a">现在和练习台 <code>practice-studio.html</code> 同步：选 <b>do = C</b> 后，七张调式卡片都是“主音/do = C”（C Lydian 的音是 C D E F♯ G A B，do=C；C Dorian 是 C D E♭ F G A B♭…），不再按关系大调音列混在一起。</span>
+      </p>
+    </details>
+    <div class="controls">
+      <label>主音（do）/ Tonic
+        <select id="keySel" aria-label="选择主音 do"></select>
+      </label>
+      <label>排序 / Order
+        <select id="orderSel" aria-label="卡片排序">
+          <option value="bright">按明亮 → 阴暗（Lydian → Locrian）</option>
+          <option value="position">按把位（6 弦从低到高）</option>
+        </select>
+      </label>
+      <button id="drawBtn" type="button">🎲 随机抽一张</button>
+      <button id="printBtn" type="button" class="alt">🖨 打印 / 存 PDF</button>
+      <button type="button" class="alt" onclick="location.href='index.html'" title="返回 Practice Loop 主页">🏠 主页</button>
+    </div>
+    <div class="brightness no-print" aria-label="调式明亮度排序">
+      <span class="b-label">明亮 → 阴暗</span>
+      <span class="b-chain" id="brightChain"></span>
+    </div>
+    <div id="toast" class="toast empty" aria-live="polite"></div>
+  </header>
+
+  <section id="cards" aria-label="左手调式卡片"></section>
+
+  <section class="notes no-print" aria-label="卡片组说明">
+    <h3>这套卡片是怎么来的</h3>
+    <ul>
+      <li><b>固定 do = 主音（平行调式）</b>：选 <code>do = C</code> 时，C Lydian、C Ionian、C Mixolydian、C Dorian、C Aeolian、C Phrygian、C Locrian 全部以 C 为主音；选 <code>do = D</code> 则全部以 D 为主音。每个调式用其三音一弦（3NPS）七把位（通过关系大调音列找到固定指法，但根音/拼写/唱名都换算到主音），所以 12 个主音都能生成。</li>
+      <li><b>三音一弦（3NPS）的 7 个把位</b>：每个调式在 6 弦从 0–11 品的每个调内音出发，向上走 18 个连续音，每根弦 3 个音。每个把位的锚点就是 6 弦起始品，<b>食指落在这里</b>（和你之前学的“6 弦某品起、食指第一个按下去”是同一套思路）；具体每个卡片类型的锚点与起音见下方总表。</li>
+      <li><b>每个调式出 5 张卡片</b>：把该调式的 18 音把位（6 根弦 × 3 音）按相邻三弦切成 4 个九音窗口——6·5·4、5·4·3、4·3·2、3·2·1，再加 1 张完整 6→1 全把位参考卡片（18 音）。三弦卡片每根有效弦 3 个音（3+3+3=9），第 8 音是八度的 do，第 9 音越过八度继续到下一级；每根有效弦第一个音都是“窗口自己的主音”（所以同一张卡片上用首调唱名从 do 开始）。每主音 7×5 = <b>35 张</b>，12 主音共 420 张。</li>
+      <li><b>完整 6 弦指板</b>：每张图都画出 6 E / 5 A / 4 D / 3 G / 2 B / 1 e 六根弦；有效 3 弦用浅色带 + 彩色弦名高亮，其余弦浅灰作定位参照；FULL 卡片 6 根弦全有音。品线/木板边界严格收在最外两根弦（6 弦与 1 弦）之间。</li>
+      <li><b>圆点内：音名 + 首调唱名（movable do）</b>；三弦卡片底部另有固定唱名对照，FULL 卡片两种唱名都在圆点旁；牌面同时标出特性音与参照和弦。</li>
+      <li><b>左上角角标：大调 / 小调级数 + 和弦性质 + 7/9 延伸音</b>（只保留左上角，不再在右下角重复或倒置）。<b>大调</b> = 该调式在关系自然大调里的级数；<b>小调</b> = 在关系自然小调里的级数；级数后写和弦性质（<code>maj7</code> / <code>m7</code> / <code>7</code> / <code>m7♭5</code>），下一行小字是 9 音与特征延伸（<code>9</code>、<code>♭9</code>、<code>9·♯11</code>）。例：C Lydian = 大调 <b>IVmaj7</b> · 9·♯11 / 小调 <b>VImaj7</b> · 9·♯11；C Locrian = 大调 <b>vii m7♭5</b> · ♭9 / 小调 <b>ii m7♭5</b> · ♭9。全部对照：</li>
+    </ul>
+    <div class="tablewrap">
+      <table class="pos" id="harmTable" style="min-width:560px"></table>
+    </div>
+    <ul style="margin-top:10px">
+      <li><b>明亮度顺序（仅作排列）</b>：按“相对大调的变化音数量”从明亮到阴暗排列——<b>Lydian（♯4，最明亮）→ Ionian（自然大调）→ Mixolydian（♭7）→ Dorian（♭3、♭7）→ Aeolian（♭3、♭6、♭7）→ Phrygian（♭2）→ Locrian（♭5，最阴暗）</b>；卡片按这个顺序排列，角标不再显示排序序号。</li>
+      <li><b>范围</b>：当前包含 7 个调式：Ionian（自然大调）、Dorian、Phrygian、Lydian、Mixolydian、Aeolian（自然小调）、Locrian。五声音阶、和声小调、旋律小调暂未放入。</li>
+    </ul>
+    <div class="tablewrap" style="margin-top:12px">
+      <h3 style="margin:0 0 6px;font-size:15px">把位总表（每个调式的 5 种卡片）</h3>
+      <table class="pos" id="posTable"></table>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ================= music data ================= */
+  const KEYS = {
+    "C":  ["C","D","E","F","G","A","B"],
+    "Db": ["Db","Eb","F","Gb","Ab","Bb","C"],
+    "D":  ["D","E","F#","G","A","B","C#"],
+    "Eb": ["Eb","F","G","Ab","Bb","C","D"],
+    "E":  ["E","F#","G#","A","B","C#","D#"],
+    "F":  ["F","G","A","Bb","C","D","E"],
+    "F#": ["F#","G#","A#","B","C#","D#","E#"],
+    "G":  ["G","A","B","C","D","E","F#"],
+    "Ab": ["Ab","Bb","C","Db","Eb","F","G"],
+    "A":  ["A","B","C#","D","E","F#","G#"],
+    "Bb": ["Bb","C","D","Eb","F","G","A"],
+    "B":  ["B","C#","D#","E","F#","G#","A#"]
+  };
+  const KEY_ORDER = ["C","Db","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+
+  // Indexed by scale degree within the key (0=Ionian ... 6=Locrian).
+  // bright = rank in the common "bright → dark" order (0 = brightest).
+  const MODES = [
+    {
+      name:"Ionian", zh:"伊奥尼亚（自然大调）", short:"ION", bright:1,
+      deg:["1","2","3","4","5","6","7"],
+      syl:["do","re","mi","fa","sol","la","ti"],
+      char:"♮7", charIdx:[6], chord:"maj7", accent:"#c0392b"
+    },
+    {
+      name:"Dorian", zh:"多里安", short:"DOR", bright:3,
+      deg:["1","2","♭3","4","5","6","♭7"],
+      syl:["do","re","me","fa","sol","la","te"],
+      char:"♮6", charIdx:[5], chord:"m7", accent:"#d97706"
+    },
+    {
+      name:"Phrygian", zh:"弗里几亚", short:"PHR", bright:5,
+      deg:["1","♭2","♭3","4","5","♭6","♭7"],
+      syl:["do","ra","me","fa","sol","le","te"],
+      char:"♭2", charIdx:[1], chord:"m7", accent:"#b58908"
+    },
+    {
+      name:"Lydian", zh:"利底亚", short:"LYD", bright:0,
+      deg:["1","2","3","♯4","5","6","7"],
+      syl:["do","re","mi","fi","sol","la","ti"],
+      char:"♯4", charIdx:[3], chord:"maj7", accent:"#2a9d8f"
+    },
+    {
+      name:"Mixolydian", zh:"混合利底亚", short:"MIX", bright:2,
+      deg:["1","2","3","4","5","6","♭7"],
+      syl:["do","re","mi","fa","sol","la","te"],
+      char:"♭7", charIdx:[6], chord:"7", accent:"#2f6fb0"
+    },
+    {
+      name:"Aeolian", zh:"伊奥利亚（自然小调）", short:"AEO", bright:4,
+      deg:["1","2","♭3","4","5","♭6","♭7"],
+      syl:["do","re","me","fa","sol","le","te"],
+      char:"♭6", charIdx:[5], chord:"m7", accent:"#6c5ce7"
+    },
+    {
+      name:"Locrian", zh:"洛克里亚", short:"LOC", bright:6,
+      deg:["1","♭2","♭3","4","♭5","♭6","♭7"],
+      syl:["do","ra","me","fa","se","le","te"],
+      char:"♭2 / ♭5", charIdx:[1,4], chord:"m7♭5", accent:"#8e5ea2"
+    }
+  ];
+  // Common brightness order: Lydian > Ionian > Mixolydian > Dorian > Aeolian > Phrygian > Locrian
+  const BRIGHT_ORDER = MODES.slice().sort((a,b) => a.bright - b.bright);
+  const MODE_HARMONY = [
+    { major: { roman: "I",   chord: "maj7",  ext: "9" },      minor: { roman: "III", chord: "maj7",  ext: "9" } },
+    { major: { roman: "ii",  chord: "m7",    ext: "9" },      minor: { roman: "iv",  chord: "m7",    ext: "9" } },
+    { major: { roman: "iii", chord: "m7",    ext: "♭9" },     minor: { roman: "v",   chord: "m7",    ext: "♭9" } },
+    { major: { roman: "IV",  chord: "maj7",  ext: "9 · ♯11" }, minor: { roman: "VI",  chord: "maj7",  ext: "9 · ♯11" } },
+    { major: { roman: "V",   chord: "7",     ext: "9" },      minor: { roman: "VII", chord: "7",     ext: "9" } },
+    { major: { roman: "vi",  chord: "m7",    ext: "9" },      minor: { roman: "i",   chord: "m7",    ext: "9" } },
+    { major: { roman: "vii", chord: "m7♭5", ext: "♭9" },     minor: { roman: "ii",  chord: "m7♭5", ext: "♭9" } }
+  ];
+  MODES.forEach((m, i) => { m.major = MODE_HARMONY[i].major; m.minor = MODE_HARMONY[i].minor; });
+  const BRIGHT_NOTE = {
+    Lydian:"♯4", Ionian:"自然大调", Mixolydian:"♭7",
+    Dorian:"♮6 + ♭3/♭7", Aeolian:"♭6（自然小调）", Phrygian:"♭2", Locrian:"♭5"
+  };
+
+  const SIXTH_STRING_OPEN_MIDI = 40; // E2
+  const STRING_BASE = { 6:40, 5:45, 4:50, 3:55, 2:59, 1:64 };
+  const FIXED_DO = { C:"do", D:"re", E:"mi", F:"fa", G:"sol", A:"la", B:"ti" };
+  const LETTERS = ["C","D","E","F","G","A","B"];
+  const LETTER_PC = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
+  const MAJOR_STEPS = [0,2,4,5,7,9,11];
+  const GROUPS = [
+    { kind:"low",    base:0, strings:[6,6,6,5,5,5,4,4,4],         rootShift:0, activeIdx:[0,1,2],       label:"LOW 6·5·4",  code:"6",  suit:"#1d6fb8", light:"#e7f0fa", count:9 },
+    { kind:"mid543", base:3, strings:[5,5,5,4,4,4,3,3,3],         rootShift:3, activeIdx:[1,2,3],       label:"MID 5·4·3",  code:"5",  suit:"#0f8a7a", light:"#e2f4f0", count:9 },
+    { kind:"mid432", base:6, strings:[4,4,4,3,3,3,2,2,2],         rootShift:6, activeIdx:[2,3,4],       label:"MID 4·3·2",  code:"4",  suit:"#7a5bb5", light:"#f0eaf9", count:9 },
+    { kind:"high",   base:9, strings:[3,3,3,2,2,2,1,1,1],         rootShift:2, activeIdx:[3,4,5],       label:"HIGH 3·2·1", code:"3",  suit:"#c2410c", light:"#fcebe3", count:9 }
+  ];
+  const FULL_GROUP = { kind:"full", base:0, strings:[6,6,6,5,5,5,4,4,4,3,3,3,2,2,2,1,1,1], rootShift:0, activeIdx:[0,1,2,3,4,5], label:"FULL 6→1", code:"全", suit:"#3e4c5e", light:"#edf0f4", count:18 };
+  const KIND_ORDER = ["low", "mid543", "mid432", "high", "full"];
+  const SUIT = { low:"#1d6fb8", mid543:"#0f8a7a", mid432:"#7a5bb5", high:"#c2410c", full:"#3e4c5e" };
+
+  /* ================= helpers ================= */
+  function pc(name){
+    const base = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
+    let v = base[name[0]];
+    for (let i = 1; i < name.length; i++){
+      if (name[i] === "#") v++;
+      else if (name[i] === "b") v--;
+    }
+    return ((v % 12) + 12) % 12;
+  }
+  function pretty(name){
+    return name.replace(/b/g, "♭").replace(/#/g, "♯");
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  }
+
+  /* ================= build cards ================= */
+  function spellSeven(rootName, steps) {
+    const rootLetterIdx = LETTERS.indexOf(rootName[0]);
+    const rootPc = pc(rootName);
+    return steps.map((step, k) => {
+      const letter = LETTERS[(rootLetterIdx + k) % 7];
+      const targetPc = (rootPc + step) % 12;
+      let diff = ((targetPc - LETTER_PC[letter]) % 12 + 12) % 12;
+      if (diff > 6) diff -= 12;
+      return letter + (diff > 0 ? "#".repeat(diff) : diff < 0 ? "b".repeat(-diff) : "");
+    });
+  }
+
+  // Build all 35 cards of a major-scale collection from its 7 spelled note names.
+  function buildCardsFromScale(collectionName, names) {
+    const scalePcs = names.map(pc);
+    const scaleSet = new Set(scalePcs);
+    const cards = [];
+
+    for (let d = 0; d < 7; d++) {
+      const anchorFret = (scalePcs[d] - 4 + 12) % 12;
+      const startMidi = 40 + anchorFret;
+      const seq = [startMidi];
+      let cur = startMidi;
+      while (seq.length < 18) { cur++; if (scaleSet.has(cur % 12)) seq.push(cur); }
+
+      for (const grp of [...GROUPS, FULL_GROUP]) {
+        const modeIdx = (d + grp.rootShift) % 7;
+        const mode = MODES[modeIdx];
+        const seqIdx = Array.from({ length: grp.count }, (_, j) => grp.base + j);
+
+        const notes = seqIdx.map((ix, j) => {
+          const midi = seq[ix];
+          const string = grp.strings[j];
+          const scaleDeg = (d + ix) % 7;
+          const noteName = names[scaleDeg];
+          return {
+            string,
+            fret: midi - STRING_BASE[string],
+            note: noteName,
+            pretty: pretty(noteName),
+            fixed: FIXED_DO[noteName[0]],
+            syl: mode.syl[j % 7],
+            deg: mode.deg[j % 7]
+          };
+        });
+
+        cards.push({
+          key: collectionName,
+          kind: grp.kind,
+          group: grp,
+          groupLabel: grp.label,
+          code: grp.code,
+          suit: grp.suit,
+          bandLight: grp.light,
+          activeIdx: grp.activeIdx,
+          noteCount: grp.count,
+          isFull: grp.kind === "full",
+          modeIdx,
+          mode,
+          tonic: names[modeIdx],
+          anchorDeg: d,
+          anchorFret,
+          anchorNote: names[d],
+          startString: notes[0].string,
+          startFret: notes[0].fret,
+          notes,
+          frets: notes.map(n => n.fret),
+          movable: notes.map(n => n.syl),
+          fixedSeq: notes.map(n => n.fixed)
+        });
+      }
+    }
+    return cards;
+  }
+
+  // Deck for one tonic (do = C): 7 parallel modes rooted on that tonic × 5 card kinds = 35 cards.
+  function buildCards(tonicName) {
+    const cards = [];
+    for (const m of MODES) cards.push(...buildCardsForTonicMode(tonicName, m.name));
+    return cards;
+  }
+
+  // Parallel-mode lookup: select a tonic (e.g. "C") and a mode (e.g. "Lydian") → cards rooted on that tonic.
+  // C Lydian uses the G-major collection notes (C D E F# G A B); C Dorian uses Bb major, etc.
+  function buildCardsForTonicMode(tonicName, modeName) {
+    const modeIdx = MODES.findIndex(m => m.name === modeName);
+    if (modeIdx < 0) return [];
+    const tonicPc = pc(tonicName);
+    const tonicLetterIdx = LETTERS.indexOf(tonicName[0]);
+    const parentLetterIdx = (tonicLetterIdx - modeIdx + 7) % 7;
+    const parentLetter = LETTERS[parentLetterIdx];
+    const parentPc = ((tonicPc - MAJOR_STEPS[modeIdx]) % 12 + 12) % 12;
+    let diff = ((parentPc - LETTER_PC[parentLetter]) % 12 + 12) % 12;
+    if (diff > 6) diff -= 12;
+    const parentName = parentLetter + (diff > 0 ? "#".repeat(diff) : diff < 0 ? "b".repeat(-diff) : "");
+    const collectionNames = spellSeven(parentName, MAJOR_STEPS);
+    return buildCardsFromScale(parentName, collectionNames).filter(c => c.mode.name === modeName);
+  }
+
+  function sortCards(cards, order) {
+    const list = cards.slice();
+    const kOrder = k => { const i = KIND_ORDER.indexOf(k); return i < 0 ? 99 : i; };
+    if (order === "position") {
+      list.sort((a, b) => a.anchorFret - b.anchorFret || kOrder(a.kind) - kOrder(b.kind));
+    } else {
+      list.sort((a, b) => a.mode.bright - b.mode.bright || kOrder(a.kind) - kOrder(b.kind));
+    }
+    return list;
+  }
+
+  /* ================= SVG fretboard (all 6 strings; notes on the active strings) =================
+     Screen-first geometry: large dots/labels and tight rows. Scaled to the card's inner width. */
+  function boardSVG(card){
+    const W = 750;
+    const xs = [116, 220, 324, 428, 532, 636];        // strings 6,5,4,3,2,1 left → right
+    const allLabels = ["6 E","5 A","4 D","3 G","2 B","1 e"];
+    const stringOrder = [6, 5, 4, 3, 2, 1];
+    const activeIdx = card.activeIdx;
+    const activeSet = new Set(activeIdx);
+    const color = card.suit;
+    const bandLight = card.bandLight;
+    const frets = card.frets;
+    const hasOpen = frets.includes(0);
+    const minF = Math.max(1, Math.min(...frets));
+    const maxF = Math.max(...frets);
+    const rows = maxF - minF + 1;
+    const topY = 30, openH = hasOpen ? 50 : 0, rowH = 68;
+    const boardTop = topY + openH;
+    const boardBottom = boardTop + rows * rowH;
+    const H = boardBottom + 12;
+    const openCenterY = topY + openH / 2;
+    const X0 = xs[0], X1 = xs[5]; // fretboard boundary = outer strings (6 and 1)
+
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(card.tonic + ' ' + card.mode.name + ' ' + card.groupLabel + ', all 6 strings shown')}">`;
+
+    s += `<rect x="${X0}" y="${boardTop}" width="${X1 - X0}" height="${rows * rowH}" rx="8" fill="#f6f0e4"/>`;
+    if (activeIdx.length < 6){
+      const bandX0 = Math.max(X0, xs[activeIdx[0]] - 42), bandX1 = Math.min(X1, xs[activeIdx[activeIdx.length - 1]] + 42);
+      s += `<rect x="${bandX0}" y="${boardTop}" width="${bandX1 - bandX0}" height="${rows * rowH}" rx="9" fill="${bandLight}" opacity="0.72"/>`;
+    }
+
+    for (let r = 0; r <= rows; r++){
+      const y = boardTop + r * rowH;
+      if (r === 0 && hasOpen){
+        s += `<line x1="${X0}" y1="${y}" x2="${X1}" y2="${y}" stroke="#4a4036" stroke-width="5.4"/>`;
+      } else {
+        s += `<line x1="${X0}" y1="${y}" x2="${X1}" y2="${y}" stroke="#c7baa6" stroke-width="1.6"/>`;
+      }
+    }
+
+    xs.forEach((x, i) => {
+      if (activeSet.has(i)) s += `<line x1="${x}" y1="${topY - 2}" x2="${x}" y2="${boardBottom}" stroke="#8d8070" stroke-width="2.4"/>`;
+      else s += `<line x1="${x}" y1="${topY - 2}" x2="${x}" y2="${boardBottom}" stroke="#c9bcaa" stroke-width="1.8"/>`;
+    });
+
+    xs.forEach((x, i) => {
+      const on = activeSet.has(i);
+      s += `<text x="${x}" y="23" text-anchor="middle" font-size="${on ? 24 : 21}" font-weight="${on ? 800 : 400}" font-family="ui-monospace,Menlo,monospace" fill="${on ? color : '#aa9d8c'}">${allLabels[i]}</text>`;
+    });
+
+    if (hasOpen){
+      s += `<text x="56" y="${openCenterY + 8}" text-anchor="middle" font-size="24" font-weight="700" font-family="ui-monospace,Menlo,monospace" fill="#75695b">0</text>`;
+    }
+    for (let r = 0; r < rows; r++){
+      const f = minF + r;
+      const y = boardTop + r * rowH + rowH / 2 + 8;
+      const marked = [3,5,7,9,12,15,17,19,21,24].includes(f);
+      s += `<text x="56" y="${y}" text-anchor="middle" font-size="24" font-weight="${marked ? 800 : 400}" font-family="ui-monospace,Menlo,monospace" fill="${marked ? '#4f4438' : '#7d7163'}">${f}</text>`;
+    }
+
+    card.notes.forEach((n, j) => {
+      const col = stringOrder.indexOf(Number(n.string));
+      const x = xs[col];
+      const y = n.fret === 0
+        ? openCenterY
+        : boardTop + (n.fret - minF) * rowH + rowH / 2;
+      const fs = n.pretty.length > 1 ? 22 : 25.5;
+      s += `<circle cx="${x}" cy="${y}" r="26" fill="${color}" stroke="#fffdf8" stroke-width="2.2"/>`;
+      s += `<text x="${x}" y="${y + 8.5}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#ffffff" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">${esc(n.pretty)}</text>`;
+      s += `<text x="${x + 31}" y="${y + 8}" font-size="24" font-style="italic" font-weight="700" fill="#4f453b" font-family="Georgia,serif">${esc(n.syl)}</text>`;
+    });
+
+    s += `</svg>`;
+    return s;
+  }
+
+  /* ================= card markup ================= */
+  function cardHTML(card, index){
+    const m = card.mode;
+    const suitLetter = card.code;
+    const tonicNotes = m.charIdx.map(k => card.notes[k].pretty).join(" / ");
+    const refChord = pretty(card.tonic) + m.chord;
+    const groupLabel = card.groupLabel;
+    const suitName = card.groupLabel;
+
+    return `
+      <article class="card" tabindex="0" data-index="${index}"
+               style="--accent:${m.accent};--suit:${card.suit}">
+        <div class="corner tl" aria-hidden="true" title="大调：关系自然大调的级数 + 和弦性质 + 延伸音；小调：关系自然小调的级数 + 和弦性质 + 延伸音">
+          <span class="roman-label">大调</span><span class="roman"><b>${m.major.roman}</b><i>${m.major.chord}</i></span><span class="ext">${m.major.ext}</span>
+          <span class="roman-label">小调</span><span class="roman"><b>${m.minor.roman}</b><i>${m.minor.chord}</i></span><span class="ext">${m.minor.ext}</span>
+        </div>
+
+        <header class="card-head">
+          <div class="kicker">do = ${esc(pretty(card.tonic))} · ${esc(suitName)}</div>
+          <h2><span class="tonic">${esc(pretty(card.tonic))}</span> ${esc(m.name)}</h2>
+          <div class="sub">${esc(m.zh)} · ${esc(m.deg.join(" "))}${card.isFull ? " · 全把位 18 音" : ""}</div>
+        </header>
+
+        <div class="board-wrap">${boardSVG(card)}</div>
+
+        <footer class="card-foot">
+          ${card.isFull ? `
+          <div class="syl full"><span class="tag">全把位</span>FULL 6→1 · 每弦 3 音 · 18 音</div>
+          <div class="meta">特性音 ${esc(m.char)}（${esc(tonicNotes)}）· 参照 ${esc(refChord)}</div>
+          <div class="meta2">固定唱名与首调唱名均标在圆点旁</div>
+          <div class="footrow">
+            <span>把位锚点 6 弦 ${card.anchorFret} 品起（食指）</span>
+            <span class="grp">${esc(groupLabel)}</span>
+          </div>` : `
+          <div class="syl${card.movable.length > 8 ? " many" : ""}"><span class="tag">首调</span>${esc(card.movable.join(" · "))}</div>
+          <div class="meta">特性音 ${esc(m.char)}（${esc(tonicNotes)}）· 参照 ${esc(refChord)}</div>
+          <div class="meta2">固定唱名 ${esc(card.fixedSeq.join(" "))}</div>
+          <div class="footrow">
+            <span>把位锚点 6 弦 ${card.anchorFret} 品起（食指）</span>
+            <span class="grp">${esc(groupLabel)}</span>
+          </div>`}
+        </footer>
+      </article>`;
+  }
+
+  /* ================= position map table ================= */
+  function positionTable(cards, tonicName){
+    const kinds = [
+      { kind:"low", label:"LOW 6·5·4" },
+      { kind:"mid543", label:"MID 5·4·3" },
+      { kind:"mid432", label:"MID 4·3·2" },
+      { kind:"high", label:"HIGH 3·2·1" },
+      { kind:"full", label:"FULL 6→1（18 音）" }
+    ];
+    let html = `<thead><tr><th>调式（都从 do = ${esc(pretty(tonicName))} 开始）</th>${kinds.map(k => `<th>${k.label}</th>`).join("")}</tr></thead><tbody>`;
+    for (const m of BRIGHT_ORDER){
+      const modeCards = cards.filter(c => c.mode.name === m.name);
+      const tds = kinds.map(k => {
+        const c = modeCards.find(x => x.kind === k.kind);
+        const anchor = c.anchorFret === 0 ? "6 弦空弦" : `6 弦 ${c.anchorFret} 品`;
+        return `<td><span class="sw" style="background:${c.suit}"></span>把位锚点 ${anchor} · 起音 ${c.startString} 弦 ${c.startFret} 品</td>`;
+      }).join("");
+      html += `<tr><td><b>${esc(m.name)}</b><br><span style="color:#8a7d6c;font-size:11px">${esc(m.deg.join(" "))}</span></td>${tds}</tr>`;
+    }
+    html += `</tbody>`;
+    return html;
+  }
+
+  /* ================= app state / render ================= */
+  const keySel = document.getElementById("keySel");
+  const orderSel = document.getElementById("orderSel");
+  const cardsEl = document.getElementById("cards");
+  const toastEl = document.getElementById("toast");
+  const posTable = document.getElementById("posTable");
+  const brightChain = document.getElementById("brightChain");
+
+  // brightness ladder chips (bright → dark)
+  BRIGHT_ORDER.forEach((m, i) => {
+    if (i > 0){
+      const a = document.createElement("span");
+      a.className = "b-arrow";
+      a.textContent = "→";
+      brightChain.appendChild(a);
+    }
+    const chip = document.createElement("span");
+    chip.className = "b-chip";
+    chip.style.borderColor = m.accent;
+    chip.innerHTML = `<b style="color:${m.accent}">${i + 1}. ${esc(m.name)}</b><small>${esc(BRIGHT_NOTE[m.name])}</small>`;
+    brightChain.appendChild(chip);
+  });
+
+  KEY_ORDER.forEach(k => {
+    const o = document.createElement("option");
+    o.value = k;
+    o.textContent = `do = ${pretty(k)}`;
+    keySel.appendChild(o);
+  });
+  keySel.value = "C";
+
+  let currentCards = [];
+  let toastTimer = null;
+
+  function setToast(msg, empty = false){
+    toastEl.textContent = msg;
+    toastEl.classList.toggle("empty", empty);
+    if (toastTimer) clearTimeout(toastTimer);
+    if (msg && !empty) toastTimer = setTimeout(() => toastEl.classList.add("empty"), 6000);
+  }
+
+  function render(){
+    const keyName = keySel.value;
+    const order = orderSel.value;
+    const all = buildCards(keyName);
+    currentCards = sortCards(all, order);
+
+    cardsEl.innerHTML = currentCards.map((c, i) => cardHTML(c, i)).join("");
+    posTable.innerHTML = positionTable(all, keyName);
+    const harmTable = document.getElementById("harmTable");
+    if (harmTable) {
+      harmTable.innerHTML = `<thead><tr><th>调式</th><th>大调（关系自然大调）</th><th>小调（关系自然小调）</th></tr></thead><tbody>` +
+        BRIGHT_ORDER.map(m => `<tr><td><b>${esc(m.name)}</b></td><td><b>${esc(m.major.roman)} ${esc(m.major.chord)}</b> · ${esc(m.major.ext)}</td><td><b>${esc(m.minor.roman)} ${esc(m.minor.chord)}</b> · ${esc(m.minor.ext)}</td></tr>`).join("") +
+        `</tbody>`;
+    }
+
+    // clicking a card toggles a subtle pick ring (also useful for drawing by hand on screen)
+    cardsEl.querySelectorAll(".card").forEach(el => {
+      el.addEventListener("click", () => {
+        cardsEl.querySelectorAll(".card.picked").forEach(x => { if (x !== el) x.classList.remove("picked"); });
+        el.classList.toggle("picked");
+      });
+      el.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " "){ e.preventDefault(); el.click(); }
+      });
+    });
+
+    setToast("", true);
+  }
+
+  function drawRandom(){
+    const nodes = cardsEl.querySelectorAll(".card");
+    if (!nodes.length) return;
+    nodes.forEach(n => n.classList.remove("picked"));
+    const i = Math.floor(Math.random() * nodes.length);
+    const el = nodes[i];
+    const c = currentCards[i];
+    el.classList.add("picked");
+    if (typeof el.scrollIntoView === "function") el.scrollIntoView({ behavior:"smooth", block:"center" });
+    const kindTxt = c.groupLabel;
+    const tail = c.notes.length > 9 ? "全把位 18 音（从左到右每弦 3 音）" : `先唱首调：${c.movable.join(" ")}`;
+    setToast(`抽到：${pretty(c.tonic)} ${c.mode.name} · ${kindTxt} · 把位锚点 6 弦 ${c.anchorFret} 品 — ${tail}`);
+  }
+
+  keySel.addEventListener("change", render);
+  orderSel.addEventListener("change", render);
+  document.getElementById("drawBtn").addEventListener("click", drawRandom);
+  document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+  render();
+})();
+</script>
+</body>
+</html>

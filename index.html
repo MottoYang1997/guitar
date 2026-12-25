@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>吉他乐理练习台 · Practice Loop</title>
+<style>
+  :root{
+    --ink:#2a2622;
+    --muted:#72675a;
+    --soft:#9a8c7c;
+    --line:#d9cdbb;
+    --paper:#f3ede3;
+    --green:#2f6f5e;
+    --green-d:#24584b;
+    --blue:#1d6fb8;
+    --orange:#c2410c;
+    --amber:#b7791f;
+    --purple:#7a5bb5;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:
+      radial-gradient(1000px 520px at 8% -8%, #fff9ee 0%, transparent 58%),
+      radial-gradient(900px 520px at 100% 0%, #edf4fb 0%, transparent 48%),
+      var(--paper);
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1280px;margin:0 auto;padding:28px 20px 48px}
+
+  /* ---------- header / hero ---------- */
+  .hero{margin-bottom:22px}
+  .topline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:26px}
+  .brand{display:flex;align-items:center;gap:11px}
+  .brand-mark{
+    width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;
+    background:linear-gradient(145deg,#357c68,#26594b);color:#fff;font-size:24px;line-height:1;
+    box-shadow:0 8px 18px rgba(47,111,94,.24);
+  }
+  .brand b{display:block;font-size:17px;letter-spacing:-.01em}
+  .brand span{display:block;font-size:11.5px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-top:2px}
+  .today{font-size:12.5px;font-weight:700;color:var(--muted);padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:#fffdf8}
+
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,.7fr);gap:20px;align-items:end}
+  .hero h1{margin:0 0 8px;font-size:clamp(28px,4vw,46px);letter-spacing:-.025em;line-height:1.08}
+  .hero p{margin:0;color:var(--muted);font-size:15px;line-height:1.7;max-width:690px;font-weight:500}
+  .hero p b{color:var(--ink)}
+  .tip-card{
+    background:rgba(255,253,248,.82);border:1px solid var(--line);border-radius:18px;padding:14px 16px;
+    box-shadow:0 8px 24px rgba(70,55,35,.07);font-size:13px;line-height:1.65;color:#554a3e;font-weight:600;
+  }
+  .tip-card b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:3px}
+  .tip-card .path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:#efe7da;border-radius:5px;padding:1px 5px}
+
+  /* ---------- tool cards ---------- */
+  .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:30px}
+  .tool{
+    --c:var(--green);
+    position:relative;display:flex;flex-direction:column;overflow:hidden;
+    background:linear-gradient(170deg,#fffefb 0%,#fbf6ec 70%,#f4ecdf 100%);
+    border:1px solid #dbcfbc;border-radius:22px;padding:22px 21px 20px;
+    box-shadow:0 12px 30px rgba(70,55,35,.09);
+    transition:transform .14s ease,box-shadow .18s ease,border-color .18s ease;
+    min-height:100%;
+  }
+  .tool::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:var(--c)}
+  .tool:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--c) 45%,#dbcfbc);box-shadow:0 18px 38px rgba(70,55,35,.15)}
+  .tool:active{transform:translateY(-1px)}
+  .tool-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .tool-icon{
+    width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:0 0 auto;
+    background:color-mix(in srgb,var(--c) 13%,white);color:var(--c);font-size:27px;line-height:1;
+    border:1px solid color-mix(in srgb,var(--c) 24%,white);
+  }
+  .tool-tag{
+    display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;white-space:nowrap;
+    background:color-mix(in srgb,var(--c) 11%,white);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 22%,white);
+    font-size:11.5px;font-weight:800;letter-spacing:.03em;
+  }
+  .tool h2{margin:0 0 5px;font-size:22px;letter-spacing:-.015em;line-height:1.25}
+  .tool .en{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:11px}
+  .tool p{margin:0 0 13px;font-size:13.5px;line-height:1.7;color:#5e5347;font-weight:500}
+  .tool ul{margin:0 0 18px;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+  .tool li{position:relative;padding-left:17px;font-size:12.8px;line-height:1.5;color:#4e463d;font-weight:600}
+  .tool li::before{content:"";position:absolute;left:2px;top:.5em;width:6px;height:6px;border-radius:50%;background:var(--c);opacity:.8}
+  .tool .cta{
+    margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:11px 14px;border-radius:13px;background:var(--c);color:#fff;
+    font-size:14.5px;font-weight:800;letter-spacing:.01em;
+  }
+  .tool .cta span{font-size:18px;line-height:1;transform:translateY(-1px)}
+
+  /* ---------- flow strip ---------- */
+  .flow{
+    margin-top:24px;background:rgba(255,253,248,.76);border:1px solid var(--line);border-radius:20px;
+    padding:18px 20px;box-shadow:0 8px 24px rgba(70,55,35,.06);
+  }
+  .flow h3{margin:0 0 12px;font-size:16px;letter-spacing:-.01em}
+  .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .step{display:flex;gap:10px;align-items:flex-start;background:#fffdf8;border:1px solid #e5dbcb;border-radius:13px;padding:11px 12px}
+  .step .n{width:25px;height:25px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;background:var(--green);color:#fff;font-size:12.5px;font-weight:800}
+  .step b{display:block;font-size:13px;margin-bottom:2px}
+  .step span{display:block;font-size:11.8px;line-height:1.5;color:var(--muted);font-weight:600}
+
+  footer.pagefoot{
+    margin-top:20px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;align-items:center;
+    font-size:12px;color:var(--soft);line-height:1.6;
+  }
+  footer.pagefoot a{color:var(--muted);font-weight:700;border-bottom:1px dotted #b9ab97}
+  footer.pagefoot a:hover{color:var(--ink)}
+
+  @media (max-width: 980px){
+    .hero-grid{grid-template-columns:minmax(0,1fr)}
+    .tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width: 640px){
+    .wrap{padding:18px 14px 36px}
+    .topline{margin-bottom:18px}
+    .hero h1{font-size:30px}
+    .hero p{font-size:14px}
+    .tools{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:22px}
+    .tool{padding:18px 16px 16px;border-radius:19px}
+    .tool h2{font-size:21px}
+    .steps{grid-template-columns:minmax(0,1fr)}
+    .flow{padding:15px 14px;border-radius:17px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="topline">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">♩</div>
+        <div><b>吉他乐理练习台</b><span>Practice Loop · Guitar Theory</span></div>
+      </div>
+      <div class="today">离线可用 · 本地主页</div>
+    </div>
+
+    <div class="hero-grid">
+      <div>
+        <h1>今天练哪一块？</h1>
+        <p>这里是 <b>吉他乐理练习台</b>（Practice Loop）的主页。把本页设成浏览器书签或桌面快捷方式；每次练习先打开这里，再选对应的练习台。四个工具共用同一套 <b>do = 主音</b> 与卡片体系。</p>
+      </div>
+      <div class="tip-card">
+        <b>快捷打开</b>
+        把本页加入书签：<span class="path">index.html</span><br>
+        从主页进入：节奏练习台 / 和弦进行台 / 左手调式卡片 / 调式乐句卡片。手机上建议用「简洁」模式。
+      </div>
+    </div>
+  </div>
+
+  <main class="tools" aria-label="练习台入口">
+    <a class="tool" href="practice-studio.html" style="--c:var(--green)">
+      <div class="tool-head">
+        <div class="tool-icon" aria-hidden="true">🎯</div>
+        <span class="tool-tag">左手 × 右手</span>
+      </div>
+      <h2>节奏练习台</h2>
+      <div class="en">Rhythm Studio · Left × Right</div>
+      <p>左手调式卡片 + 右手 4 小节节奏；顶部同步节拍器，先治三连音慢速锁拍，再练 16 分与 DBX 细分切换。</p>
+      <ul>
+        <li>左手：do = 主音平行调式 · 4 个三弦组合 + 全把位（9/18 音）</li>
+        <li>右手：1 小节×4 / 2 小节×2 / 4 小节全随机</li>
+        <li>快速预设：三连音锁拍（重点）、DBX 细分切换、16 分锁拍</li>
+        <li>简洁 / 详细模式；顶部节拍器与节奏卡共用同一时钟</li>
+      </ul>
+      <div class="cta">进入节奏练习台 <span>→</span></div>
+    </a>
+
+    <a class="tool" href="progression-studio.html" style="--c:var(--amber)">
+      <div class="tool-head">
+        <div class="tool-icon" aria-hidden="true">♬</div>
+        <span class="tool-tag">和弦 × 调式 × 指板</span>
+      </div>
+      <h2>和弦进行练习台</h2>
+      <div class="en">Progression Studio · Harmony &amp; Improv</div>
+      <p>9 个典型和弦进行 × 12 个主音；播放时左手指板跟着小节自动切换，显示根音、3/7 目标音与当前调式音。</p>
+      <ul>
+        <li>基础班衔接 → 进阶班核心（ii–V–I、小调 ii–V–i、turnaround）→ 布鲁斯</li>
+        <li>每小节可换兼容调式（如 G7 → Mixolydian / Altered）</li>
+        <li>合成和弦伴奏 + 节拍器；手机一屏简洁模式，平板横屏左右并排</li>
+        <li>盲弹模式：隐藏指板，凭记忆即兴</li>
+      </ul>
+      <div class="cta">进入和弦进行台 <span>→</span></div>
+    </a>
+
+    <a class="tool" href="left-hand-cards.html" style="--c:var(--blue)">
+      <div class="tool-head">
+        <div class="tool-icon" aria-hidden="true">▦</div>
+        <span class="tool-tag">12 主音 × 35 张 = 420</span>
+      </div>
+      <h2>左手调式卡片</h2>
+      <div class="en">Left-Hand Mode Cards · 可打印</div>
+      <p>每个主音下的 7 个平行调式 × 5 种卡片（4 个相邻三弦组合 + 全把位 6→1）；完整 6 弦指板、圆点内音名+首调唱名。</p>
+      <ul>
+        <li>左上角角标：大调 / 小调的级数 + 和弦性质 + 延伸音（如 Lydian = 大调 IVmaj7 9·♯11 / 小调 VImaj7 9·♯11）</li>
+        <li>LOW 6·5·4 / MID 5·4·3 / MID 4·3·2 / HIGH 3·2·1 / FULL 6→1</li>
+        <li>按明亮 → 阴暗排序；可随机抽一张、打印 / 存 PDF</li>
+        <li>与练习台同步的 do = C … do = B 主音选择</li>
+      </ul>
+      <div class="cta">打开左手调式卡片 <span>→</span></div>
+    </a>
+
+    <a class="tool" href="mode-phrases.html" style="--c:var(--purple)">
+      <div class="tool-head">
+        <div class="tool-icon" aria-hidden="true">♪</div>
+        <span class="tool-tag">7 调式 × 5+ 范例 = 36</span>
+      </div>
+      <h2>调式乐句卡片</h2>
+      <div class="en">Mode Phrase Cards · 调式和声 × 范例旋律</div>
+      <p>七个中古调式各配至少 5 条 4 小节参考乐句（共 36 张）：东方 Project 15 条 · 经典 ACG 游戏/动画 18 条 · Locrian 原创 3 条；每句配自己的调式和弦进行 + 五线谱/六线谱 + 可播放伴奏。</p>
+      <ul>
+        <li>东方：女仆与血之怀表、雾之湖、妖怪之山、废狱摇篮曲、幽灵乐团、Nuclear Fusion、神さびた古戦場、Last Remote、魔法少女们的百年祭、梦消失、星之器、风神少女、Reincarnation 等</li>
+        <li>ACG：Green Greens、陆行鸟、塞尔达、FF4/FF6、纸片马里奥、马里奥与路易吉、宝可梦、Chrono Trigger/Cross、索尼克、哆啦A梦等</li>
+        <li>角标继承左手卡片：大调/小调级数 + 和弦性质 + 9/11 延伸音；12 主音自由移调；自动换把六线谱</li>
+        <li>按调式筛选；随机 / 全部播放只作用于当前筛选；Web Audio 试听、打印 / 本地卡片库 432 张 PNG + 12 份 PDF</li>
+      </ul>
+      <div class="cta">打开调式乐句卡片 <span>→</span></div>
+    </a>
+  </main>
+
+  <section class="flow" aria-label="建议练习顺序">
+    <h3>每天 30 分钟的默认顺序</h3>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><div><b>三连音锁拍 · 10 分钟</b><span>节奏练习台 → 右栏「🎯 三连音锁拍」，50–56 BPM，录一条听第 4 小节有没有越来越快。</span></div></div>
+      <div class="step"><span class="n">2</span><div><b>左手卡片 + 右手节奏 · 10 分钟</b><span>抽 1 张左手卡片 + 1 小节×4 或 2 小节×2 的右手节奏；右手保持 DBX 交替手型。</span></div></div>
+      <div class="step"><span class="n">3</span><div><b>和弦进行 · 10 分钟</b><span>和弦进行台选 1 个进行，慢速先看指板弹根音和红色 3/7 目标音；熟了再勾「盲弹」。</span></div></div>
+      <div class="step"><span class="n">4</span><div><b>记录 / 校准</b><span>每周留一次同片段录音；每月用录音复盘校准。</span></div></div>
+    </div>
+  </section>
+
+  <footer class="pagefoot">
+    <div>离线本地使用，无需联网。</div>
+    <div>快捷键建议：浏览器书签 / 桌面快捷方式指向本页 <b>index.html</b>。</div>
+  </footer>
+</div>
+</body>
+</html>

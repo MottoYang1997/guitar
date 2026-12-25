@@ -1,0 +1,1399 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>调式乐句卡片 · Mode Phrase Cards</title>
+<style>
+  :root{
+    --ink:#2a2622;
+    --muted:#6f665b;
+    --soft:#9a8c7c;
+    --line:#d9cfbf;
+    --paper:#f3ede3;
+    --green:#2f6f5e;
+    --green-d:#24584b;
+    --blue:#1d6fb8;
+    --orange:#c2410c;
+    --amber:#b7791f;
+    --purple:#7a5bb5;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:
+      radial-gradient(1100px 560px at 8% -8%, #fff9ee 0%, transparent 58%),
+      radial-gradient(900px 520px at 100% 0%, #edf4fb 0%, transparent 48%),
+      var(--paper);
+    -webkit-text-size-adjust:100%;
+  }
+  a{color:inherit}
+  button{font:inherit}
+  main{max-width:1320px;margin:0 auto;padding:22px 20px 56px}
+
+  /* ---------- header ---------- */
+  .page-head{margin-bottom:6px}
+  .topline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .brand-mark{
+    width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;
+    background:linear-gradient(145deg,#357c68,#26594b);color:#fff;font-size:24px;line-height:1;
+    box-shadow:0 8px 18px rgba(47,111,94,.24);
+  }
+  .brand h1{margin:0;font-size:clamp(22px,2.6vw,30px);letter-spacing:-.02em;line-height:1.1;font-weight:800}
+  .brand .sub{display:block;margin-top:3px;font-size:12.5px;font-weight:700;letter-spacing:.03em;color:var(--muted)}
+  .home-link{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;
+    padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:#fffdf8;
+    font-size:13px;font-weight:800;color:#4e463d;text-decoration:none;white-space:nowrap;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .home-link:hover{border-color:#b9ab97;background:#fff}
+
+  /* ---------- controls ---------- */
+  .controls{
+    display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;
+    margin-top:14px;padding:12px 14px;border:1px solid #d9cfbf;border-radius:16px;
+    background:rgba(255,253,248,.84);box-shadow:0 8px 24px rgba(70,55,35,.06);
+  }
+  .ctrl{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted);min-width:0}
+  .ctrl .lbl{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap;text-transform:uppercase}
+  .ctrl.key .lbl,.ctrl.toggle .lbl{text-transform:none;letter-spacing:.04em}
+  .ctrl output{font-family:Georgia,"Times New Roman",serif;font-size:14px;font-weight:800;color:var(--ink);letter-spacing:0;text-transform:none}
+  .ctrl select{
+    font:inherit;font-size:14px;font-weight:700;color:var(--ink);letter-spacing:0;text-transform:none;
+    padding:7px 28px 7px 11px;border:1px solid #cfc3b0;border-radius:9px;background:#fffdf8;
+    min-width:136px;cursor:pointer;
+  }
+  .ctrl.range{flex:0 1 146px;width:146px}
+  .ctrl input[type="range"]{width:100%;margin:0;height:24px;accent-color:var(--green);cursor:pointer}
+  .ctrl.key{flex:0 0 auto}
+  .ctrl.toggle{flex:0 0 auto}
+  .toggle .sw{display:inline-flex;align-items:center;gap:7px;height:36px;position:relative;cursor:pointer}
+  .toggle input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+  .toggle .track{width:38px;height:22px;border-radius:999px;background:#cfc3b0;position:relative;transition:background .15s ease;flex:0 0 auto}
+  .toggle .track::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s ease}
+  .toggle input:checked + .track{background:var(--green)}
+  .toggle input:checked + .track::after{transform:translateX(16px)}
+  .toggle input:focus-visible + .track{outline:2px solid var(--green);outline-offset:2px}
+  .toggle .sw-state{font-size:12.5px;font-weight:800;color:#4e463d;letter-spacing:0;text-transform:none;min-width:1.2em}
+
+  .btn{
+    font:inherit;font-size:14px;font-weight:800;color:#fff;letter-spacing:0;
+    height:36px;padding:0 14px;border-radius:10px;border:1px solid transparent;cursor:pointer;
+    background:#3b3630;white-space:nowrap;user-select:none;
+    transition:transform .08s ease, filter .15s ease, background .15s ease;
+  }
+  .btn:hover{filter:brightness(1.08)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--green)}
+  .btn.alt{background:#8a7d6c}
+  .btn.is-stop,.btn.primary.is-stop{background:var(--orange)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;filter:none;transform:none}
+  .btn:focus-visible,.home-link:focus-visible,select:focus-visible,.card:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 55%, #fff);outline-offset:2px}
+
+  .toast{margin-top:9px;padding:7px 12px;border-radius:10px;background:#e9f2ee;border:1px solid #cfe1d9;font-size:13px;font-weight:700;color:#1f4d41;line-height:1.45}
+  .toast.empty{display:none}
+
+  /* ---------- mode filter chips ---------- */
+  .filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px 7px;margin-top:11px;padding:0 1px}
+  .filters .f-label{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-right:2px;white-space:nowrap}
+  .filter-chip{
+    --c:#3b3630;
+    display:inline-flex;align-items:center;gap:5px;height:31px;padding:0 10px;border-radius:999px;
+    border:1px solid #d5c9b6;background:#fffdf8;color:#4e463d;font:inherit;font-size:12.5px;font-weight:800;letter-spacing:0;
+    cursor:pointer;white-space:nowrap;user-select:none;
+    transition:background .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease;
+  }
+  .filter-chip:hover{border-color:#b9ab97;background:#fff}
+  .filter-chip:active{transform:translateY(1px)}
+  .filter-chip .fc-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;display:inline-block;background:var(--c)}
+  .filter-chip .fc-count{display:inline-block;min-width:19px;padding:0 5px;border-radius:999px;background:#f0e8da;color:#5b5146;font-size:11px;font-weight:800;line-height:17px;text-align:center}
+  /* active chip uses the same darkened mode colour as card text/buttons, so white text stays ≥ 4.5:1 */
+  .filter-chip.active{background:color-mix(in srgb,var(--c) 76%, #1a1512);border-color:color-mix(in srgb,var(--c) 76%, #1a1512);color:#fff;box-shadow:0 2px 6px color-mix(in srgb,var(--c) 26%, transparent)}
+  .filter-chip.active .fc-count{background:rgba(255,255,255,.24);color:#fff}
+  .filter-chip.active .fc-dot{background:#fff}
+  .filter-chip:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 55%, #fff);outline-offset:2px}
+  .filter-status{margin-top:7px;font-size:12px;font-weight:700;color:var(--muted);line-height:1.45}
+  .filter-status b{color:var(--ink);font-weight:800}
+  .filter-status .fs-sub{color:#857868;font-weight:600}
+
+  /* ---------- card grid ---------- */
+  #cards{
+    display:grid;grid-template-columns:minmax(0,1fr);gap:16px;
+    max-width:620px;margin:16px auto 0;align-items:stretch;
+  }
+  @media (min-width:1000px){
+    #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 24px;max-width:1264px;margin-top:20px}
+  }
+
+  /* ---------- a single phrase card ---------- */
+  .card{
+    --accent:#2f6f5e;
+    /* darker variant of the mode colour for small text & solid buttons, so amber/gold accents keep ≥ 4.5:1 contrast */
+    --accent-ink:color-mix(in srgb, var(--accent) 72%, #1a1512);
+    position:relative;display:flex;flex-direction:column;width:100%;max-width:620px;justify-self:center;
+    padding:22px 22px 12px;border-radius:20px;border:1px solid #d8ccb8;
+    background:radial-gradient(130% 70% at 50% 0%, #ffffff 0%, #fcf8f0 55%, #f6f0e5 100%);
+    box-shadow:0 10px 26px rgba(60,45,25,.10), 0 2px 5px rgba(60,45,25,.06);
+    overflow:hidden;scroll-margin:16px;
+    transition:box-shadow .2s ease, border-color .2s ease;
+  }
+  .card::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:6px;pointer-events:none;
+    background:linear-gradient(90deg,var(--accent) 0%, color-mix(in srgb,var(--accent) 58%, #fff) 68%, color-mix(in srgb,var(--accent) 20%, #fff) 100%);
+  }
+  .card.is-playing{
+    border-color:color-mix(in srgb,var(--accent) 60%, #fff);
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 24%, transparent), 0 14px 30px rgba(60,45,25,.15);
+  }
+  .card.picked{outline:3px solid #f2b705;outline-offset:3px;animation:pick .35s ease}
+  @keyframes pick{0%{transform:scale(.985)}100%{transform:scale(1)}}
+  /* filter hides cards on screen (author display:flex would otherwise beat the UA [hidden] rule) */
+  .card[hidden]{display:none !important}
+
+  /* head: top-left harmony corner + title */
+  .card-head{display:flex;align-items:flex-start;gap:14px;padding-bottom:10px;border-bottom:1px dashed #d8ccb8}
+  .corner{
+    flex:0 0 auto;display:flex;flex-direction:column;gap:6px;min-width:92px;
+    padding-right:13px;border-right:1px solid #e6dccb;
+  }
+  .c-item{display:flex;flex-direction:column;line-height:1.05}
+  .c-lbl{font-size:9.5px;font-weight:800;letter-spacing:.16em;color:#7b6e5e}
+  .c-val{display:flex;align-items:baseline;gap:2px;font-family:Georgia,"Times New Roman",serif;font-weight:800;color:var(--accent-ink);font-size:16px;line-height:1.18;white-space:nowrap}
+  .c-val b{font-size:19px;font-weight:800}
+  .c-val i{font-style:normal;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-size:12.5px;font-weight:800;letter-spacing:0}
+  .c-ext{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap;margin-top:1px;letter-spacing:.01em}
+
+  .head-main{flex:1 1 auto;min-width:0}
+  .kicker{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.05em}
+  .kicker .order{color:var(--accent-ink);letter-spacing:.08em;white-space:nowrap}
+  .kicker .phr{
+    display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;white-space:nowrap;letter-spacing:.04em;
+    background:color-mix(in srgb,var(--accent) 12%, #fffdf8);border:1px solid color-mix(in srgb,var(--accent) 28%, #fff);
+    color:var(--accent-ink);font-variant-numeric:tabular-nums;
+  }
+  .bright-meter{display:inline-flex;align-items:flex-end;gap:2.5px;height:10px}
+  .bright-meter i{display:block;width:7px;border-radius:1.5px;background:#e4dac9}
+  .bright-meter i.on{background:var(--accent)}
+  .bright-meter i:nth-child(1){height:10px}
+  .bright-meter i:nth-child(2){height:9px}
+  .bright-meter i:nth-child(3){height:8px}
+  .bright-meter i:nth-child(4){height:7px}
+  .bright-meter i:nth-child(5){height:6px}
+  .bright-meter i:nth-child(6){height:5px}
+  .bright-meter i:nth-child(7){height:4px}
+  .card-head h2{
+    margin:5px 0 6px;font-family:Georgia,"Times New Roman","Songti SC","Noto Serif SC",serif;
+    font-size:clamp(21px,2.4vw,27px);line-height:1.12;letter-spacing:-.015em;font-weight:800;color:var(--ink);
+  }
+  .card-head h2 .tonic{color:var(--accent)}
+  .card-head h2 .zh{
+    display:inline-block;font-size:.62em;font-weight:700;color:#5b5146;letter-spacing:0;line-height:1.25;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:5px 6px}
+  .chip{
+    display:inline-flex;align-items:baseline;gap:3px;padding:3px 8px;border-radius:999px;
+    font-size:11.5px;font-weight:800;line-height:1.3;white-space:nowrap;
+    background:#f3ecdf;color:#5b5146;border:1px solid #e2d7c6;
+  }
+  .chip.char{background:color-mix(in srgb,var(--accent) 11%, #fffdf8);color:#3a322b;border-color:color-mix(in srgb,var(--accent) 34%, #fff)}
+  .chip.char b{font-family:Georgia,"Times New Roman",serif;font-size:12.5px;font-weight:800;color:var(--accent-ink)}
+
+  /* source */
+  .source{display:flex;gap:9px;align-items:flex-start;margin-top:10px}
+  .origin{
+    flex:0 0 auto;display:inline-flex;align-items:center;padding:3px 8px;border-radius:8px;
+    font-size:11px;font-weight:800;letter-spacing:.02em;white-space:nowrap;border:1px solid transparent;line-height:1.35;
+  }
+  .origin-touhou{background:#f7e8ee;color:#8f2d52;border-color:#ecc9d6}
+  .origin-acg{background:#e6f0fa;color:#155a99;border-color:#c5dbf0}
+  .origin-original{background:#e4f1ec;color:#1f5748;border-color:#c2e0d5}
+  .origin-other{background:#efe9df;color:#5b5146;border-color:#ddd2c2}
+  .src-body{flex:1 1 auto;min-width:0;font-size:12.5px;line-height:1.55;color:#5b5146}
+  .src-title{font-weight:800;color:var(--ink);font-size:14px;line-height:1.35}
+  .src-orig{font-size:12px;color:var(--muted);font-weight:600;margin-left:4px}
+  .src-meta{margin-top:1px;color:var(--muted);font-size:12px;font-weight:600}
+  .src-meta .sep{color:#b9ab97;margin:0 4px}
+  .src-meta .kind{color:#4e463d;font-weight:700}
+  .conf{display:inline-block;margin-left:5px;padding:0 6px;border-radius:6px;font-size:10.5px;font-weight:800;line-height:1.55;vertical-align:1px;white-space:nowrap}
+  .conf-medium{background:#fbf0d9;color:#855610;border:1px solid #ecd6a4}
+  .conf-low{background:#fde8dd;color:#a13a10;border:1px solid #f3c7b1}
+  .src-link{color:var(--blue);font-weight:700;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px;white-space:nowrap}
+  .adapt{margin-top:5px;padding:5px 8px;border-radius:8px;background:#f6f0e4;font-size:12px;color:#5b5146;line-height:1.55}
+  .adapt b{color:#4e463d;margin-right:6px;font-size:11px;letter-spacing:.04em}
+
+  /* 4-bar chord progression */
+  .prog{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:10px;
+    border:1px solid #e4dac9;border-radius:14px;background:rgba(255,255,255,.58);overflow:hidden;
+  }
+  .bar-chord{padding:7px 3px 6px;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;border-left:1px solid #ece3d5}
+  .bar-chord:first-child{border-left:none}
+  .bc-head{display:flex;align-items:center;justify-content:center;gap:4px;line-height:1.12;min-height:17px;text-align:center}
+  .bc-num{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:color-mix(in srgb,var(--accent) 14%, #fff);color:var(--accent-ink);font-size:10px;font-weight:800;flex:0 0 auto}
+  .bc-roman{font-family:Georgia,"Times New Roman",serif;font-size:12px;font-weight:800;color:var(--accent-ink);letter-spacing:-.01em;line-height:1.15}
+  .bc-roman .nw{white-space:nowrap}
+  .bc-roman-ext{display:inline-block;white-space:nowrap;font-size:.86em;font-weight:700;opacity:.92}
+  .bc-sym{margin-top:3px;min-height:35px;font-family:Georgia,"Times New Roman",serif;font-size:14px;font-weight:700;color:var(--ink);line-height:1.18}
+  .bc-sym b{color:var(--accent-ink);font-size:16.5px;font-weight:800}
+  .bc-ext{display:inline-block;white-space:nowrap;font-size:11.5px;color:#5b5146;font-weight:700;margin-left:1px}
+  .bc-dia{margin-top:2px;line-height:0;min-height:70px;display:flex;align-items:flex-start;justify-content:center}
+  .chord-dia{width:54px;height:auto;display:block}
+  .bc-note{margin-top:3px;font-size:10px;line-height:1.3;color:var(--muted);font-weight:600}
+
+  /* notation + playback + teaching */
+  .score{margin-top:10px;line-height:0}
+  .score-svg{width:100%;height:auto;display:block;border-radius:12px}
+  .playbar{display:flex;align-items:center;gap:10px;margin-top:8px;min-height:38px}
+  .play-btn{
+    flex:0 0 auto;height:36px;padding:0 14px;border-radius:10px;border:1px solid transparent;cursor:pointer;
+    background:var(--accent-ink);color:#fff;font-size:13.5px;font-weight:800;letter-spacing:0;user-select:none;
+    box-shadow:0 2px 6px color-mix(in srgb,var(--accent) 30%, transparent);
+    transition:transform .08s ease, filter .15s ease, background .15s ease;
+  }
+  .play-btn:hover{filter:brightness(1.07)}
+  .play-btn:active{transform:translateY(1px)}
+  .play-btn.is-stop{background:var(--orange);box-shadow:0 2px 6px rgba(194,65,12,.3)}
+  .play-btn:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 50%, #fff);outline-offset:2px}
+  .status{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.4;min-width:0}
+  .status.is-live{
+    color:var(--ink);font-weight:800;padding:3px 9px;border-radius:8px;
+    background:color-mix(in srgb,var(--accent) 12%, #fffdf8);border:1px solid color-mix(in srgb,var(--accent) 24%, #fff);
+  }
+  .teach{display:flex;flex-direction:column;gap:7px;margin-top:9px;margin-bottom:10px}
+  .teach-block{border-radius:11px;padding:8px 11px 9px;font-size:13px;line-height:1.62;color:#463f37}
+  .teach-block p{margin:2px 0 0}
+  .t-label{font-size:11px;font-weight:800;letter-spacing:.08em;display:flex;align-items:center;gap:6px;color:#6f665b}
+  .t-label::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+  .teach-block.why{background:color-mix(in srgb,var(--accent) 7%, #fffdf8);border:1px solid color-mix(in srgb,var(--accent) 20%, #fff)}
+  .teach-block.why .t-label{color:color-mix(in srgb,var(--accent) 76%, #1a1512)}
+  .teach-block.tip{background:#f7f2e8;border:1px solid #e9dfcf}
+  .teach-block.tip .t-label::before{background:var(--amber)}
+  .card-foot{
+    margin-top:auto;padding-top:9px;border-top:1px dashed #d3c6b2;text-align:center;
+    font-family:Georgia,"Times New Roman",serif;font-size:10.5px;font-weight:700;letter-spacing:.14em;
+    color:#7b6e5e;text-transform:uppercase;line-height:1.45;
+  }
+
+  /* ---------- notes / empty state ---------- */
+  .notes{
+    margin:26px auto 0;max-width:1100px;padding:14px 18px;border:1px solid #d9cfbf;border-radius:16px;
+    background:rgba(255,253,248,.74);font-size:13px;line-height:1.7;color:#554a3e;
+  }
+  .notes h3{margin:0 0 4px;font-size:14.5px;color:var(--ink)}
+  .notes ul{margin:0;padding-left:1.2em}
+  .notes li{margin:2px 0}
+  .notes code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:#efe7da;border-radius:5px;padding:1px 5px}
+  .empty-state{margin:26px auto 0;max-width:660px}
+  .empty-card{padding:22px 22px;border:1px dashed #d3c6b2;border-radius:18px;background:#fffdf8;color:#4e463d;font-size:14px;line-height:1.7}
+  .empty-card h2{margin:0 0 6px;font-size:19px;color:var(--ink)}
+  .empty-card code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#efe7da;border-radius:5px;padding:1px 5px}
+  .empty-card .muted{color:var(--muted);font-size:12.5px;margin-bottom:0}
+
+  /* ---------- phone ---------- */
+  @media (max-width:640px){
+    main{padding:14px 12px 40px}
+    .topline{flex-wrap:nowrap;gap:8px}
+    .brand{gap:9px;flex:1 1 auto;min-width:0}
+    .brand-mark{width:38px;height:38px;font-size:21px;border-radius:12px}
+    .brand h1{font-size:22px}
+    .brand .sub{font-size:11px;letter-spacing:0}
+    .home-link{padding:6px 10px;font-size:12px}
+    .controls{padding:10px 11px;gap:8px 10px;border-radius:14px;margin-top:10px}
+    .ctrl{font-size:10.5px}
+    .ctrl.key{flex:1 1 128px}
+    .ctrl select{width:100%;min-width:0;padding:8px 26px 8px 10px;font-size:14.5px}
+    .ctrl.range{flex:1 1 138px;width:auto}
+    .ctrl.toggle{flex:0 1 auto}
+    .toggle .sw{height:34px}
+    .btn{height:38px;font-size:13.5px;padding:0 11px;flex:1 1 auto}
+    .controls .btn.primary{flex:1 1 38%}
+    .toast{font-size:12.5px;padding:6px 10px}
+    .filters{margin-top:9px;gap:5px 4px}
+    .filters .f-label{flex:1 1 100%;font-size:10.5px;margin:0 0 -1px}
+    .filter-chip{height:32px;padding:0 8px;font-size:11.5px;gap:3px}
+    .filter-chip .fc-dot{display:none}
+    .filter-chip .fc-count{min-width:17px;padding:0 4px;font-size:10.5px;line-height:16px}
+    .filter-status{font-size:11.5px;margin-top:6px}
+    .kicker .bright-lbl{display:none}
+    #cards{margin-top:12px;gap:12px}
+    .card{padding:20px 13px 10px;border-radius:17px}
+    .card-head{gap:10px;padding-bottom:8px}
+    .corner{min-width:80px;padding-right:10px;gap:5px}
+    .c-val{font-size:14.5px}
+    .c-val b{font-size:17px}
+    .c-val i{font-size:11.5px}
+    .c-lbl{font-size:9px}
+    .c-ext{font-size:10px}
+    .kicker{font-size:10.5px;gap:4px 6px}
+    .card-head h2{font-size:21px;margin:4px 0 5px}
+    .chip{font-size:11px;padding:2px 7px}
+    .chip.char b{font-size:12px}
+    .source{gap:7px;margin-top:8px}
+    .origin{font-size:10.5px;padding:2px 6px}
+    .src-title{font-size:13.5px}
+    .src-body,.src-meta{font-size:12px}
+    .prog{margin-top:8px;border-radius:12px}
+    .bar-chord{padding:6px 2px 5px}
+    .bc-roman{font-size:11px}
+    .bc-sym{font-size:13px;min-height:35px}
+    .bc-sym b{font-size:15.5px}
+    .bc-ext{font-size:10.5px}
+    .chord-dia{width:50px}
+    .bc-dia{min-height:66px}
+    .score{margin-top:8px}
+    .playbar{gap:8px;margin-top:6px;align-items:flex-start}
+    .play-btn{height:38px;padding:0 13px;font-size:13.5px}
+    .status{font-size:12px;flex:1 1 auto;padding-top:2px}
+    .status.is-live{padding:4px 8px;margin-top:-2px}
+    .teach-block{font-size:12.5px;padding:7px 9px 8px;line-height:1.6}
+    .teach-block p{margin-top:1px}
+    .card-foot{font-size:9.5px;letter-spacing:.11em}
+    .notes{padding:12px 13px;font-size:12.5px;margin-top:18px}
+  }
+  @media (max-width:370px){
+    .card{padding-left:10px;padding-right:10px}
+    .corner{min-width:72px;padding-right:8px}
+    .c-val{font-size:13.5px}
+    .c-val b{font-size:15.5px}
+    .c-val i{font-size:10.5px}
+    .card-head h2{font-size:19px}
+    .chord-dia{width:46px}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+  }
+
+  /* ---------- print: one clean card per A4 page, no controls ---------- */
+  @media print{
+    @page{size:A4 portrait;margin:8mm}
+    html,body{background:#fff !important}
+    /* .82 print zoom: with 35 cards (long titles, source lines, adaptation notes) every card still fits its own
+       A4 page with headroom — verified for all 35 cards × 12 keys (tallest printed card ≈ 1000 px vs 1062 px limit) */
+    body{-webkit-print-color-adjust:exact;print-color-adjust:exact;zoom:.82}
+    main{max-width:none;margin:0;padding:0}
+    .no-print{display:none !important}
+    #cards{display:block;max-width:none;margin:0;gap:0}
+    *,*::before,*::after{transition:none !important;animation:none !important}
+    .card{
+      max-width:none;width:100%;height:auto;margin:0;border-radius:14px;overflow:hidden;
+      box-shadow:none !important;outline:none !important;
+      break-inside:avoid;page-break-inside:avoid;
+      break-after:page;page-break-after:always;
+    }
+    .card:last-child{break-after:auto;page-break-after:auto}
+    .card.picked{outline:none !important;animation:none !important}
+    .card.is-playing{box-shadow:none !important;border-color:#d8ccb8 !important}
+    .playbar{display:none !important}
+    .teach{margin-bottom:8px}
+    /* print ALWAYS outputs every card, regardless of the on-screen mode filter */
+    #cards .card[hidden]{display:flex !important}
+    #cards .card:last-child{break-after:auto;page-break-after:auto}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="page-head no-print">
+    <div class="topline">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">♬</div>
+        <div>
+          <h1>调式乐句卡片</h1>
+          <span class="sub">Mode Phrase Cards · 7 个调式 × 至少 5 个范例 × 4 小节</span>
+        </div>
+      </div>
+      <a class="home-link" href="index.html" title="返回 Practice Loop 主页">← 主页</a>
+    </div>
+
+    <div class="controls" id="controls" role="group" aria-label="显示与播放控制">
+      <label class="ctrl key" for="keySel">
+        <span class="lbl">主音（do）</span>
+        <select id="keySel" aria-label="选择主音 do"></select>
+      </label>
+      <label class="ctrl range" for="bpmRange">
+        <span class="lbl">速度 BPM <output id="bpmOut" for="bpmRange">96</output></span>
+        <input id="bpmRange" type="range" min="50" max="180" step="1" value="96" aria-label="速度 BPM">
+      </label>
+      <label class="ctrl range" for="volRange">
+        <span class="lbl">音量 <output id="volOut" for="volRange">70</output></span>
+        <input id="volRange" type="range" min="0" max="100" step="1" value="70" aria-label="音量">
+      </label>
+      <div class="ctrl toggle">
+        <span class="lbl" id="loopLbl">单张循环</span>
+        <label class="sw" for="loopChk" title="开启时单张卡片循环播放；「全部播放」始终每张只放一遍">
+          <input id="loopChk" type="checkbox" checked aria-labelledby="loopLbl">
+          <span class="track" aria-hidden="true"></span>
+          <span class="sw-state" id="loopTxt">开</span>
+        </label>
+      </div>
+      <button id="allBtn" type="button" class="btn primary">▶ 全部播放</button>
+      <button id="randomBtn" type="button" class="btn">🎲 随机抽一张</button>
+      <button id="printBtn" type="button" class="btn alt">🖨 打印</button>
+    </div>
+    <div id="modeFilters" class="filters no-print" role="group" aria-label="按调式筛选"></div>
+    <div id="filterStatus" class="filter-status no-print"></div>
+    <div id="toast" class="toast empty" role="status" aria-live="polite"></div>
+  </header>
+
+  <section id="cards" aria-label="调式乐句卡片列表"></section>
+
+  <section id="emptyState" class="empty-state no-print" hidden>
+    <div class="empty-card">
+      <h2 id="emptyTitle">还没有加载到乐句数据</h2>
+      <p id="emptyMsg">本页需要同目录下的 <code>mode-phrase-data.js</code>（定义 <code>window.MODE_PHRASE_DATA</code>）。请确认它与 <code>mode-phrases.html</code>、<code>mode-phrase-engine.js</code> 放在同一文件夹，然后刷新页面。</p>
+      <p class="muted">缺少数据时不会显示卡片，也不会播放任何声音。</p>
+    </div>
+  </section>
+
+  <section class="notes no-print" id="notes" aria-label="使用说明">
+    <h3>怎么用这套乐句卡片</h3>
+    <ul>
+      <li><b>7 个调式 × 至少 5 个范例 = 35 张卡片</b>：按「明亮 → 阴暗」（Lydian → Locrian）分组，同一调式内按范例 1/5、2/5 … 排列；每张卡片有自己的 4 小节乐句、和弦进行、调式说明与伴奏提示。用上方「调式筛选」只看某一个调式；「随机抽一张」「全部播放」都只作用于当前可见的卡片。</li>
+      <li><b>固定 do = 主音（平行调式）</b>：选 <code>do = C</code> 时所有卡片都以 C 为主音；切换主音后标题、和弦名、和弦图、五线谱与六线谱一起移调（超过高音谱表上限时整体降八度，保证 0–15 品可弹）。</li>
+      <li><b>五线谱不写调号</b>：每个变化音都直接标出临时记号（♯ / ♭），着色音符是当前调式的<b>特性音</b>（如 Lydian 的 ♯4、Mixolydian 的 ♭7），对应六线谱品位数与最下方首调唱名同色。</li>
+      <li><b>六线谱自动指法</b>：标准调弦（e B G D A E），按“手位移动最少、优先 2–5 弦、允许空弦”的规则逐音求出 0–15 品内的可弹指法；和弦小图同样随主音移调（开放弦变横按）。</li>
+      <li><b>播放与打印</b>：单击卡片上的「▶ 播放」听旋律 + 柔和伴奏，当前小节会高亮、虚线跟随当前音；「▶ 全部播放」把当前可见的卡片依次各奏一遍（不受循环开关影响）。「🖨 打印」始终输出<b>全部卡片</b>（不受筛选影响），每张卡片独占一页 A4。</li>
+    </ul>
+  </section>
+</main>
+
+<script src="mode-phrase-data.js"></script>
+<script src="mode-phrase-engine.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var DATA = window.MODE_PHRASE_DATA;
+  var MPE = window.ModePhraseEngine;
+
+  var cardsEl = document.getElementById("cards");
+  var emptyEl = document.getElementById("emptyState");
+  var emptyTitle = document.getElementById("emptyTitle");
+  var emptyMsg = document.getElementById("emptyMsg");
+  var notesEl = document.getElementById("notes");
+  var toastEl = document.getElementById("toast");
+  var controlsEl = document.getElementById("controls");
+  var filtersEl = document.getElementById("modeFilters");
+  var filterStatusEl = document.getElementById("filterStatus");
+  var keySel = document.getElementById("keySel");
+  var bpmRange = document.getElementById("bpmRange");
+  var bpmOut = document.getElementById("bpmOut");
+  var volRange = document.getElementById("volRange");
+  var volOut = document.getElementById("volOut");
+  var loopChk = document.getElementById("loopChk");
+  var loopTxt = document.getElementById("loopTxt");
+  var allBtn = document.getElementById("allBtn");
+  var randomBtn = document.getElementById("randomBtn");
+  var printBtn = document.getElementById("printBtn");
+
+  function esc(s) { return MPE ? MPE.esc(s) : String(s == null ? "" : s); }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function safeId(s) { return String(s == null ? "" : s).replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "x"; }
+
+  /* ================= friendly empty state (no data / no engine) ================= */
+  function showEmpty(title, msg) {
+    cardsEl.hidden = true;
+    cardsEl.innerHTML = "";
+    notesEl.hidden = true;
+    if (filtersEl) { filtersEl.hidden = true; filtersEl.innerHTML = ""; }
+    if (filterStatusEl) filterStatusEl.hidden = true;
+    emptyTitle.textContent = title;
+    emptyMsg.innerHTML = msg;
+    emptyEl.hidden = false;
+    if (controlsEl) {
+      controlsEl.querySelectorAll("button, select, input").forEach(function (el) { el.disabled = true; });
+      controlsEl.classList.add("is-disabled");
+    }
+    document.documentElement.setAttribute("data-mode-phrases", "empty");
+  }
+
+  if (!MPE || typeof MPE.normalizeData !== "function") {
+    showEmpty("渲染引擎没有加载", "本页需要同目录下的 <code>mode-phrase-engine.js</code>（v2，支持一调多范例）。请确认它与 <code>mode-phrases.html</code> 放在同一文件夹，然后刷新页面。");
+    return;
+  }
+  if (!DATA || !Array.isArray(DATA.modes) || !DATA.modes.length) {
+    showEmpty("还没有加载到乐句数据", "本页需要同目录下的 <code>mode-phrase-data.js</code>（定义 <code>window.MODE_PHRASE_DATA</code>）。请确认它与 <code>mode-phrases.html</code>、<code>mode-phrase-engine.js</code> 放在同一文件夹，然后刷新页面。");
+    return;
+  }
+
+  /* ================= normalize data (v2 mode.phrases[] + v1 mode.phrase fallback) ================= */
+  var norm = MPE.normalizeData(DATA);
+  if (!norm.cards.length) {
+    showEmpty("乐句数据里没有可用卡片", "<code>mode-phrase-data.js</code> 里的 <code>modes</code> 需要至少包含 1 个带 <code>notes</code> 的范例（v2：<code>mode.phrases[]</code>；v1：<code>mode.phrase</code>）。");
+    return;
+  }
+
+  var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var cardByKey = {};
+  norm.cards.forEach(function (c) { cardByKey[c.key] = c; });
+
+  var defaultBpm = (norm.defaultBpm && norm.defaultBpm > 0) ? Math.round(norm.defaultBpm) : 96;
+  var state = {
+    dataVersion: norm.version,
+    modes: norm.modes,
+    cardList: norm.cards,
+    warnings: norm.warnings.slice(),
+    key: MPE.keyInfo(DATA.defaultKey || "C").name,
+    /* practice tempo defaults to DATA.defaultBpm (v2) or 96 BPM — comfortable practising tempo, not the
+       original recording tempo; each card still shows its own reference tempo chip. */
+    bpm: clamp(defaultBpm, 50, 180),
+    vol: 70,
+    loop: true,
+    filter: "all",
+    cards: {},
+    pickedKey: null,
+    lastRandomKey: null
+  };
+
+  /* ================= static text helpers ================= */
+  var ORIGIN_LABEL = { touhou: "东方Project", acg: "ACG", original: "原创示范" };
+  var ORIGIN_CLASS = { touhou: "origin-touhou", acg: "origin-acg", original: "origin-original" };
+  var CONF_LABEL = { high: "高", medium: "中", low: "低" };
+  var CONF_TITLE = {
+    high: "来源可信度：高（旋律与调式判断有可靠出处）",
+    medium: "来源可信度：中（旋律/调式判断存在一定推演，可对照原曲）",
+    low: "来源可信度：低（示例或原创示范，主要用于说明调式色彩）"
+  };
+
+  function originKey(p) {
+    var o = String((p && p.origin) || "").toLowerCase();
+    return ORIGIN_LABEL[o] ? o : "other";
+  }
+  function originLabel(p) {
+    var o = String((p && p.origin) || "").toLowerCase();
+    return ORIGIN_LABEL[o] || (p && p.kind) || "来源未注明";
+  }
+  function brightnessWord(order, total) {
+    if (order <= 1) return "最明亮";
+    if (order >= total) return "最阴暗";
+    return "第 " + order + " 亮";
+  }
+  // v2 phrases carry their own why/harmonyTip; v1 modes carry them on the mode. Fallback to the mode-level
+  // text only for legacy v1 data or the legacy first phrase of a partially migrated mode (card.legacyPhrase).
+  function phraseWhy(card) {
+    var p = card.phrase, m = card.rawMode;
+    if (p.why != null && String(p.why) !== "") return String(p.why);
+    return (card.legacyPhrase && m && m.why != null) ? String(m.why) : "";
+  }
+  function phraseTip(card) {
+    var p = card.phrase, m = card.rawMode;
+    if (p.harmonyTip != null && String(p.harmonyTip) !== "") return String(p.harmonyTip);
+    return (card.legacyPhrase && m && m.harmonyTip != null) ? String(m.harmonyTip) : "";
+  }
+  function phraseTitle(card) { return card.phrase.title != null ? String(card.phrase.title) : ""; }
+  function cardName(card) {
+    return MPE.displayKey(state.key) + " " + card.mode.name + " 范例 " + card.phraseNo + "/" + card.totalInMode;
+  }
+  function cardNameShort(key) {
+    var c = state.cards[key];
+    if (!c) return "";
+    var card = c.card;
+    return MPE.displayKey(state.key) + " " + card.mode.name + " 范例 " + card.phraseNo + "/" + card.totalInMode + (phraseTitle(card) ? "《" + phraseTitle(card) + "》" : "");
+  }
+  function playLabel(card) {
+    return "播放 " + cardName(card) + (phraseTitle(card) ? "《" + phraseTitle(card) + "》" : "");
+  }
+  function stopLabel(card) { return "停止播放 " + cardName(card); }
+  function defaultStatus(card) {
+    var hint = Number(card.phrase.tempoHint) || state.bpm || 96;
+    return "点击 ▶ 试听 · 范例 " + card.phraseNo + "/" + card.totalInMode + " · 参考 ♩= " + hint;
+  }
+  function safeUrl(u) {
+    u = String(u || "").trim();
+    return /^https?:\/\//i.test(u) ? u : "";
+  }
+  function visibleCards() {
+    return state.cardList.filter(function (c) { return state.filter === "all" || c.modeId === state.filter; });
+  }
+
+  /* ================= card HTML ================= */
+  function cornerHTML(mode) {
+    var b = mode.badge || {};
+    function item(label, val, ext) {
+      var v = String(val || "—").trim();
+      var m = /^([ivxIVX]+)\s*(.*)$/.exec(v);
+      var roman = m ? m[1] : v;
+      var qual = m ? m[2] : "";
+      return '<div class="c-item"><span class="c-lbl">' + label + '</span>' +
+        '<span class="c-val"><b>' + esc(roman) + '</b>' + (qual ? '<i>' + esc(qual) + '</i>' : '') + '</span>' +
+        (ext ? '<span class="c-ext">' + esc(ext) + '</span>' : '') + '</div>';
+    }
+    return '<div class="corner" title="大调：关系自然大调中的级数 + 和弦性质 + 延伸音；小调：关系自然小调中的级数 + 和弦性质 + 延伸音">' +
+      item("大调", b.major, b.majorExt) + item("小调", b.minor, b.minorExt) + '</div>';
+  }
+
+  // 4-bar progression of THIS card (v2: phrase.progression; v1: mode.progression resolved by the engine)
+  function progressionsHTML(card) {
+    var keyName = state.key;
+    var prog = Array.isArray(card.progression) ? card.progression : [];
+    var accent = card.mode.color || "#2f6f5e";
+    var cells = "";
+    for (var bi = 0; bi < 4; bi++) {
+      var bar = prog[bi];
+      if (!bar) {
+        cells += '<div class="bar-chord" data-bar="' + bi + '"><div class="bc-head"><span class="bc-num">' + (bi + 1) + '</span></div><div class="bc-sym">—</div><div class="bc-dia"></div></div>';
+        continue;
+      }
+      var ch = MPE.transposeChord(keyName, bar);
+      var dia = MPE.chordDiagramSVG(bar.voicing, keyName, accent,
+        MPE.displayKey(keyName) + " " + (ch.full || "") + " 和弦图", bar);
+      var vt = MPE.transposeVoicing(bar.voicing, keyName, bar);
+      var diaCaption = (vt && vt.base > 1) ? '<div class="bc-note">' + "第 " + vt.base + " 品起" + '</div>' : '';
+      var romanRaw = String(bar.roman || "").trim();
+      var rp = romanRaw.indexOf("(");
+      var romanHTML = rp > 0
+        ? '<span class="nw">' + esc(romanRaw.slice(0, rp)) + '</span><span class="bc-roman-ext">' + esc(romanRaw.slice(rp)) + '</span>'
+        : esc(romanRaw);
+      cells += '<div class="bar-chord" data-bar="' + bi + '">' +
+        '<div class="bc-head"><span class="bc-num">' + (bi + 1) + '</span><span class="bc-roman">' + romanHTML + '</span></div>' +
+        '<div class="bc-sym" title="' + esc(ch.full) + '"><b>' + esc(ch.root) + '</b>' + esc(ch.base) + (ch.ext ? '<span class="bc-ext">' + esc(ch.ext) + '</span>' : '') + '</div>' +
+        '<div class="bc-dia">' + (dia || "") + '</div>' +
+        diaCaption +
+        (bar.note ? '<div class="bc-note">' + esc(bar.note) + '</div>' : '') +
+        '</div>';
+    }
+    return '<div class="prog" role="list" aria-label="四小节和弦进行">' + cells + '</div>';
+  }
+
+  function sourceHTML(p) {
+    p = p || {};
+    var ok = originKey(p);
+    var badge = '<span class="origin ' + ORIGIN_CLASS[ok] + '" title="乐句来源类型">' + esc(originLabel(p)) + '</span>';
+    var title = p.title ? "《" + esc(p.title) + "》" : "";
+    var orig = p.titleOrig ? '<span class="src-orig" lang="ja">' + esc(p.titleOrig) + '</span>' : "";
+    if (!title && p.work) title = esc(p.work);
+    var parts = [];
+    if (p.work) parts.push(esc(p.work));
+    if (p.composer) parts.push(esc(p.composer));
+    if (p.section) parts.push(esc(p.section));
+    if (p.kind) parts.push('<span class="kind">' + esc(p.kind) + '</span>');
+    var conf = String(p.confidence || "").toLowerCase();
+    if (conf === "medium" || conf === "low") {
+      parts.push('<span class="conf conf-' + conf + '" title="' + esc(CONF_TITLE[conf]) + '">可信度 ' + CONF_LABEL[conf] + '</span>');
+    }
+    var url = safeUrl(p.sourceUrl);
+    if (url) parts.push('<a class="src-link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">来源 ↗</a>');
+    var metaHTML = parts.join('<span class="sep">·</span>');
+    var adapt = p.adaptationNote ? '<div class="adapt"><b>改编说明</b>' + esc(p.adaptationNote) + '</div>' : "";
+    return '<div class="source">' + badge + '<div class="src-body">' +
+      '<div class="src-title">' + (title || "未命名乐句") + orig + '</div>' +
+      (metaHTML ? '<div class="src-meta">' + metaHTML + '</div>' : '') +
+      adapt + '</div></div>';
+  }
+
+  function cardHTML(card, score) {
+    var mode = card.mode, p = card.phrase;
+    var accent = mode.color || "#2f6f5e";
+    var order = card.modeIndex, total = card.modeTotal || state.modes.length;
+    var keyPretty = MPE.displayKey(state.key);
+    var domId = "card-" + safeId(card.modeId) + "-" + safeId(card.phraseId);
+    var charNames = MPE.characteristicNames(mode, state.key).join(" / ");
+    var charText = esc(mode.characteristic || "—") + (charNames ? ' = <b>' + esc(charNames) + '</b>' : '');
+    var meter = "";
+    for (var k = 1; k <= 7; k++) meter += '<i' + (k <= order ? ' class="on"' : '') + '></i>';
+    var hint = Number(p.tempoHint) || state.bpm || 96;
+    var why = phraseWhy(card), tip = phraseTip(card);
+    var teach = "";
+    if (why || tip) {
+      teach = '<div class="teach">' +
+        (why ? '<div class="teach-block why"><div class="t-label">调式怎么被立住</div><p>' + esc(why) + '</p></div>' : '') +
+        (tip ? '<div class="teach-block tip"><div class="t-label">伴奏 / 即兴提示</div><p>' + esc(tip) + '</p></div>' : '') +
+        '</div>';
+    }
+    var attrs = 'class="card" id="' + domId + '"' +
+      ' data-card-key="' + esc(card.key) + '"' +
+      ' data-mode="' + esc(card.modeId) + '"' +
+      ' data-mode-id="' + esc(card.modeId) + '"' +
+      ' data-phrase-id="' + esc(card.phraseId) + '"' +
+      ' data-phrase-index="' + card.phraseNo + '"' +
+      ' data-phrase-total="' + card.totalInMode + '"' +
+      ' data-mode-index="' + order + '"' +
+      ' data-order="' + order + '"' +
+      ' data-visible="true"' +
+      ' tabindex="-1" aria-labelledby="' + domId + '-title"' +
+      ' style="--accent:' + esc(accent) + '"';
+    return '<article ' + attrs + '>' +
+        '<header class="card-head">' +
+          cornerHTML(mode) +
+          '<div class="head-main">' +
+            '<div class="kicker"><span class="order">调式 ' + order + '/' + total + ' · ' + brightnessWord(order, total) + '</span>' +
+              '<span class="phr" title="本调式第 ' + card.phraseNo + ' 个范例，共 ' + card.totalInMode + ' 个">范例 ' + card.phraseNo + '/' + card.totalInMode + '</span>' +
+              '<span class="bright-meter" aria-hidden="true">' + meter + '</span>' +
+              '<span class="bright-lbl">明亮 → 阴暗</span></div>' +
+            '<h2 id="' + domId + '-title"><span class="tonic">' + esc(keyPretty) + '</span> ' + esc(mode.name) + ' <span class="zh">· ' + esc(mode.zh || "") + '</span></h2>' +
+            '<div class="chips">' +
+              '<span class="chip char" title="' + esc(mode.characteristicText || "调式特性音") + '">特性音 ' + charText + '</span>' +
+              '<span class="chip len">4 小节 · 4/4</span>' +
+              '<span class="chip tempo" title="原曲/示范参考速度，可在顶部调整全局 BPM">参考 ♩= ' + hint + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</header>' +
+        sourceHTML(p) +
+        progressionsHTML(card) +
+        '<div class="score" data-score>' + score.svg + '</div>' +
+        '<div class="playbar no-print">' +
+          '<button type="button" class="play-btn" data-play="' + esc(card.key) + '" aria-label="' + esc(playLabel(card)) + '">▶ 播放</button>' +
+          '<span class="status" data-status>' + esc(defaultStatus(card)) + '</span>' +
+        '</div>' +
+        teach +
+        '<footer class="card-foot">' + esc(String(card.modeId).toUpperCase()) + ' · 4-BAR PHRASE · ' + card.phraseNo + '/' + card.totalInMode + ' · do = ' + esc(keyPretty) + '</footer>' +
+      '</article>';
+  }
+
+  /* ================= render & filter ================= */
+  function buildFilterChips() {
+    if (!filtersEl) return;
+    var total = state.cardList.length;
+    var html = '<span class="f-label">调式筛选</span>' +
+      '<button type="button" class="filter-chip active" data-filter-mode="all" aria-pressed="true" style="--c:#3b3630" title="显示全部 ' + total + ' 张卡片">全部 <span class="fc-count">' + total + '</span></button>';
+    state.modes.forEach(function (m) {
+      var tip = m.name + (m.zh ? " · " + m.zh : "") + "（" + m.phraseCount + " 个范例）";
+      html += '<button type="button" class="filter-chip" data-filter-mode="' + esc(m.id) + '" aria-pressed="false" style="--c:' + esc(m.color || "#3b3630") + '" title="' + esc(tip) + '">' +
+        '<i class="fc-dot" aria-hidden="true"></i>' + esc(m.name) + ' <span class="fc-count">' + m.phraseCount + '</span></button>';
+    });
+    filtersEl.innerHTML = html;
+  }
+
+  function ensureFirstVisibleInView() {
+    var first = null;
+    for (var i = 0; i < state.cardList.length; i++) {
+      var e = state.cards[state.cardList[i].key];
+      if (e && !e.el.hidden) { first = e.el; break; }
+    }
+    if (!first || typeof first.getBoundingClientRect !== "function") return;
+    var r = first.getBoundingClientRect();
+    if (r.top < 6 || r.top > window.innerHeight * 0.8) {
+      try { first.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); } catch (e) { first.scrollIntoView(); }
+    }
+  }
+
+  function renderAll() {
+    var html = "", scores = {};
+    var t0 = (window.performance && performance.now) ? performance.now() : 0;
+    state.cardList.forEach(function (card) {
+      var accent = card.mode.color || "#2f6f5e";
+      var score = MPE.renderScore(card.mode.raw || card.rawMode, state.key, accent, card.phrase);
+      scores[card.key] = score;
+      html += cardHTML(card, score);
+    });
+    cardsEl.hidden = false;
+    cardsEl.innerHTML = html;
+    state.cards = {};
+    Array.prototype.forEach.call(cardsEl.querySelectorAll(".card"), function (el) {
+      var key = el.getAttribute("data-card-key");
+      var card = cardByKey[key];
+      if (!card) return;
+      state.cards[key] = {
+        el: el,
+        card: card,
+        mode: card.mode,
+        phrase: card.phrase,
+        score: scores[key],
+        playBtn: el.querySelector("[data-play]"),
+        statusEl: el.querySelector("[data-status]"),
+        barHis: Array.prototype.slice.call(el.querySelectorAll(".bar-hi")),
+        cursor: el.querySelector(".note-cursor"),
+        notes: scores[key].notes
+      };
+    });
+    cardsEl.setAttribute("data-card-count", String(state.cardList.length));
+    if (t0 && window.performance) cardsEl.setAttribute("data-render-ms", (performance.now() - t0).toFixed(1));
+    applyPicked(false);
+    applyFilter(state.filter, { silent: true, scroll: false, force: true });
+    document.documentElement.setAttribute("data-mode-phrases", "ready");
+  }
+
+  function applyPicked(scroll) {
+    Object.keys(state.cards).forEach(function (k) {
+      state.cards[k].el.classList.toggle("picked", k === state.pickedKey);
+    });
+    if (scroll && state.pickedKey && state.cards[state.pickedKey]) {
+      var el = state.cards[state.pickedKey].el;
+      if (typeof el.scrollIntoView === "function") {
+        try { el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" }); } catch (e) { el.scrollIntoView(); }
+      }
+    }
+  }
+
+  /* Filter by mode: hides non-matching cards, updates chips/status, keeps or stops playback, keeps random/all-play
+     scoped to the visible cards. opts: {silent, scroll, force} */
+  function applyFilter(modeId, opts) {
+    opts = opts || {};
+    var valid = modeId === "all" || state.modes.some(function (m) { return m.id === modeId; });
+    if (!valid) modeId = "all";
+    var prev = state.filter;
+    var changed = prev !== modeId;
+    state.filter = modeId;
+    var vis = 0, visKeys = {};
+    state.cardList.forEach(function (card) {
+      var show = modeId === "all" || card.modeId === modeId;
+      var entry = state.cards[card.key];
+      if (!entry) return;
+      entry.el.hidden = !show;
+      entry.el.setAttribute("data-visible", show ? "true" : "false");
+      if (show) { vis++; visKeys[card.key] = true; }
+    });
+    if (filtersEl) {
+      Array.prototype.forEach.call(filtersEl.querySelectorAll("[data-filter-mode]"), function (b) {
+        var on = b.getAttribute("data-filter-mode") === modeId;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+    var info = modeId === "all" ? null : state.modes.filter(function (m) { return m.id === modeId; })[0];
+    if (filterStatusEl) {
+      var minPhr = Infinity;
+      state.modes.forEach(function (m) { if (m.phraseCount < minPhr) minPhr = m.phraseCount; });
+      var scopeTxt = minPhr >= 5
+        ? state.modes.length + ' 个调式 × 至少 5 个范例'
+        : state.modes.length + ' 个调式 · 每调式 ' + (isFinite(minPhr) ? minPhr : 0) + ' 个范例';
+      filterStatusEl.innerHTML = info
+        ? '当前显示 <b>' + vis + '</b> / ' + state.cardList.length + ' 张 · <b>' + esc(info.name) + (info.zh ? ' ' + esc(info.zh) : '') + '</b> <span class="fs-sub">（' + vis + ' 个范例）</span>'
+        : '当前显示 <b>全部 ' + vis + '</b> 张 <span class="fs-sub">· ' + scopeTxt + ' · 明亮 → 阴暗排序</span>';
+    }
+    cardsEl.setAttribute("data-visible-count", String(vis));
+    cardsEl.setAttribute("data-filter", modeId);
+    document.documentElement.setAttribute("data-filter", modeId);
+    if (state.pickedKey && !visKeys[state.pickedKey]) { state.pickedKey = null; applyPicked(false); }
+    // playback: a single card keeps playing only while it stays visible; an all-play queue is stopped
+    var stopped = false;
+    if (play.active) {
+      var keep = play.kind === "single" && !!play.currentKey && !!visKeys[play.currentKey];
+      if (!keep) { stopPlayback({ silent: true }); stopped = true; }
+    }
+    if ((changed || opts.force) && !opts.silent) {
+      setToast(info
+        ? '已筛选：' + esc(info.name) + (info.zh ? ' ' + esc(info.zh) : '') + ' · 显示 ' + vis + ' / ' + state.cardList.length + ' 张' + (stopped ? ' · 已停止播放' : '')
+        : '已显示全部 ' + vis + ' 张卡片（' + state.modes.length + ' 个调式）' + (stopped ? ' · 已停止播放' : ''));
+    }
+    if (changed && opts.scroll !== false) ensureFirstVisibleInView();
+    return vis;
+  }
+
+  /* ================= toast ================= */
+  var toastTimer = null;
+  function setToast(msg) {
+    toastEl.textContent = msg || "";
+    toastEl.classList.toggle("empty", !msg);
+    if (toastTimer) clearTimeout(toastTimer);
+    if (msg) toastTimer = setTimeout(function () { toastEl.classList.add("empty"); }, 7000);
+  }
+
+  /* ================= audio ================= */
+  var actx = null, master = null, comp = null;
+
+  function volGain() {
+    return Math.pow(clamp(state.vol / 100, 0, 1), 1.35) * 0.9;
+  }
+  function ensureAudio() {
+    if (!actx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      actx = new AC();
+      master = actx.createGain();
+      comp = actx.createDynamicsCompressor();
+      comp.threshold.value = -16;
+      comp.knee.value = 18;
+      comp.ratio.value = 4;
+      comp.attack.value = 0.004;
+      comp.release.value = 0.18;
+      master.connect(comp);
+      comp.connect(actx.destination);
+      master.gain.value = volGain();
+    }
+    if (actx.state === "suspended") {
+      try { var p = actx.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    }
+    return true;
+  }
+
+  var play = {
+    active: false, kind: null, queue: [], currentKey: null, schedCount: 0,
+    beatDur: 0, barDur: 0, passDur: 0, t0: 0, nextPassAt: 0, loop: false,
+    nodes: [], timer: null,
+    visCardKey: null, visBar: -1, liveIdx: 0
+  };
+
+  function track(node, end) { play.nodes.push({ node: node, end: end }); }
+  function pruneNodes(now) {
+    if (play.nodes.length < 20) return;
+    play.nodes = play.nodes.filter(function (x) { return x.end > now - 0.6; });
+  }
+
+  // warm plucked voice: triangle + sine harmonic → low-pass → fast attack, natural decay
+  function pluck(freq, t, dur, gain) {
+    var o1 = actx.createOscillator(), o2 = actx.createOscillator();
+    o1.type = "triangle"; o2.type = "sine";
+    o1.frequency.setValueAtTime(freq, t);
+    o2.frequency.setValueAtTime(freq * 2, t);
+    var o2g = actx.createGain(); o2g.gain.value = 0.34;
+    var lp = actx.createBiquadFilter(); lp.type = "lowpass";
+    lp.frequency.setValueAtTime(Math.min(6500, Math.max(1800, freq * 7)), t); lp.Q.value = 0.6;
+    var g = actx.createGain();
+    var attack = 0.006;
+    var hold = Math.min(0.26, Math.max(0.05, dur * 0.45));
+    var release = Math.max(dur * 1.15, dur + 0.22);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t + attack);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0001, gain * 0.46), t + attack + hold);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0001, gain * 0.16), t + attack + hold + (release - hold) * 0.55);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + attack + release);
+    o1.connect(lp); o2.connect(o2g); o2g.connect(lp); lp.connect(g); g.connect(master);
+    var end = t + attack + release + 0.06;
+    o1.start(t); o2.start(t); o1.stop(end); o2.stop(end);
+    track(o1, end); track(o2, end);
+  }
+
+  // soft pad voice for the backing chord
+  function padTone(freq, t, dur, gain) {
+    var o1 = actx.createOscillator(), o2 = actx.createOscillator();
+    o1.type = "triangle"; o2.type = "sine";
+    o1.frequency.setValueAtTime(freq, t);
+    o2.frequency.setValueAtTime(freq * 1.003, t);
+    var lp = actx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(1100, t); lp.Q.value = 0.4;
+    var g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t + 0.22);
+    g.gain.setValueAtTime(Math.max(0.0002, gain), t + Math.max(0.24, dur * 0.72));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.3);
+    o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(master);
+    var end = t + dur + 0.36;
+    o1.start(t); o2.start(t); o1.stop(end); o2.stop(end);
+    track(o1, end); track(o2, end);
+  }
+
+  function bassTone(freq, t, dur, gain) {
+    var o1 = actx.createOscillator(), o2 = actx.createOscillator();
+    o1.type = "sine"; o2.type = "triangle";
+    o1.frequency.setValueAtTime(freq, t);
+    o2.frequency.setValueAtTime(freq, t);
+    var og = actx.createGain(); og.gain.value = 0.5;
+    var g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t + 0.03);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0001, gain * 0.55), t + Math.min(0.6, dur * 0.5));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.12);
+    o1.connect(g); o2.connect(og); og.connect(g); g.connect(master);
+    var end = t + dur + 0.2;
+    o1.start(t); o2.start(t); o1.stop(end); o2.stop(end);
+    track(o1, end); track(o2, end);
+  }
+
+  // schedule one 4-bar pass of a card: melody pluck + bass + pad + soft beat-3 comping (this card's own progression)
+  function schedulePass(cardKey, startTime) {
+    var c = state.cards[cardKey];
+    if (!c || !actx) return;
+    var beatDur = play.beatDur, barDur = play.barDur;
+    var notes = c.score.notes;
+    for (var i = 0; i < notes.length; i++) {
+      var n = notes[i];
+      var d = Math.max(0.08, n.d * beatDur);
+      pluck(MPE.midiToHz(n.midi), startTime + n.t * beatDur, d, 0.36);
+    }
+    var prog = Array.isArray(c.card.progression) ? c.card.progression : [];
+    for (var b = 0; b < 4; b++) {
+      var bar = prog[b] || prog[prog.length - 1];
+      if (!bar) continue;
+      var back = MPE.chordBacking(bar, state.key);
+      var bt = startTime + b * barDur;
+      bassTone(MPE.midiToHz(back.bass), bt, barDur * 0.93, 0.17);
+      back.pad.forEach(function (m, k) { padTone(MPE.midiToHz(m), bt + k * 0.014, barDur * 0.95, 0.05); });
+      var ct = bt + 2 * beatDur;
+      back.comp.forEach(function (m, k) { pluck(MPE.midiToHz(m), ct + k * 0.016, beatDur * 1.35, 0.042); });
+    }
+  }
+
+  /* ---------- transport / visuals ---------- */
+  function resetCardVisual(key) {
+    var c = state.cards[key];
+    if (!c) return;
+    var card = c.card;
+    c.el.classList.remove("is-playing");
+    c.barHis.forEach(function (r) { r.setAttribute("opacity", "0"); });
+    if (c.cursor) c.cursor.setAttribute("opacity", "0");
+    c.playBtn.textContent = "▶ 播放";
+    c.playBtn.classList.remove("is-stop");
+    c.playBtn.setAttribute("aria-label", playLabel(card));
+    c.statusEl.textContent = defaultStatus(card);
+    c.statusEl.classList.remove("is-live");
+  }
+  function clearCardVisuals() {
+    Object.keys(state.cards).forEach(resetCardVisual);
+  }
+
+  function updateTransportUI() {
+    var active = play.active;
+    allBtn.textContent = active ? "■ 停止" : "▶ 全部播放";
+    allBtn.classList.toggle("is-stop", active);
+    allBtn.setAttribute("aria-label", active ? "停止播放" : "全部播放当前可见的乐句范例");
+    document.documentElement.setAttribute("data-playing", active ? (play.kind || "on") : "off");
+  }
+
+  function setActiveCard(activeKey) {
+    if (play.visCardKey === activeKey) return;
+    if (play.visCardKey) resetCardVisual(play.visCardKey);
+    play.visCardKey = activeKey || null;
+    play.visBar = -1;
+    if (activeKey && state.cards[activeKey]) {
+      var cur = state.cards[activeKey];
+      cur.el.classList.add("is-playing");
+      cur.playBtn.textContent = "■ 停止";
+      cur.playBtn.classList.add("is-stop");
+      cur.playBtn.setAttribute("aria-label", stopLabel(cur.card));
+      cur.statusEl.classList.add("is-live");
+    }
+  }
+
+  function haltAudio() {
+    play.active = false;
+    if (play.timer) { clearInterval(play.timer); play.timer = null; }
+    play.nodes.forEach(function (x) {
+      try { x.node.stop(); } catch (e) {}
+      try { x.node.disconnect(); } catch (e) {}
+    });
+    play.nodes = [];
+    play.currentKey = null;
+    play.schedCount = 0;
+    play.visBar = -1;
+    play.visCardKey = null;
+    clearCardVisuals();
+    updateTransportUI();
+  }
+
+  function stopPlayback(opts) {
+    opts = opts || {};
+    var was = play.active;
+    haltAudio();
+    if (was && !opts.silent) setToast("■ 已停止。");
+  }
+
+  function finishPlayback(msg) {
+    haltAudio();
+    if (msg) setToast(msg);
+  }
+
+  function findNoteAt(notes, beat) {
+    for (var i = 0; i < notes.length; i++) {
+      var n = notes[i];
+      if (beat >= n.t - 1e-6 && beat < n.t + n.d - 1e-6) return n;
+    }
+    return null;
+  }
+
+  function statusText(activeKey, idx, bar) {
+    var c = state.cards[activeKey];
+    var card = c ? c.card : null;
+    var phr = card ? card.phraseNo + "/" + card.totalInMode : "";
+    if (play.kind === "all") {
+      return "全部播放 " + (idx + 1) + "/" + play.queue.length + " · " + (card ? card.mode.name + " 范例 " + phr : "") + " · 第 " + (bar + 1) + "/4 小节";
+    }
+    return "播放中 · 范例 " + phr + " · 第 " + (bar + 1) + "/4 小节" + (play.loop ? " · 循环" : " · 单遍");
+  }
+
+  function visualTick() {
+    if (!play.active || !actx) return;
+    var now = actx.currentTime;
+    var e = Math.max(0, now - play.t0);
+    var idx = 0, passElapsed = e;
+    if (play.kind === "all") {
+      idx = Math.min(play.queue.length - 1, Math.floor(e / play.passDur));
+      passElapsed = e - idx * play.passDur;
+      if (passElapsed >= play.passDur) passElapsed = play.passDur - 0.001;
+      else if (passElapsed < 0) passElapsed = 0;
+    } else {
+      passElapsed = play.loop ? (e % play.passDur) : Math.min(e, play.passDur - 0.001);
+    }
+    var bar = clamp(Math.floor(passElapsed / play.barDur), 0, 3);
+    var beat = passElapsed / play.beatDur;
+    var activeKey = play.kind === "all" ? play.queue[idx] : play.currentKey;
+    play.liveIdx = idx;
+    setActiveCard(activeKey);
+    var card = state.cards[activeKey];
+    if (!card) return;
+    if (play.visBar !== bar) {
+      play.visBar = bar;
+      card.barHis.forEach(function (r, i) { r.setAttribute("opacity", i === bar ? "0.13" : "0"); });
+    }
+    var st = statusText(activeKey, idx, bar);
+    if (card.statusEl.textContent !== st) card.statusEl.textContent = st;
+    var n = findNoteAt(card.notes, beat);
+    if (card.cursor) {
+      if (n) {
+        card.cursor.setAttribute("x1", n.x); card.cursor.setAttribute("x2", n.x);
+        card.cursor.setAttribute("opacity", "0.85");
+      } else {
+        card.cursor.setAttribute("opacity", "0");
+      }
+    }
+  }
+
+  function tick() {
+    if (!play.active || !actx) return;
+    var now = actx.currentTime;
+    visualTick();
+    if (!play.active) return;
+    if (play.kind === "single") {
+      if (play.loop) {
+        var guard = 0;
+        while (play.nextPassAt < now + 0.7 && guard++ < 8) {
+          schedulePass(play.currentKey, play.nextPassAt);
+          play.nextPassAt += play.passDur;
+        }
+        pruneNodes(now);
+      } else if (now > play.t0 + play.passDur + 0.15) {
+        finishPlayback("播放完成。想再听一遍就再按 ▶ 播放。");
+      }
+    } else {
+      var total = play.queue.length * play.passDur;
+      var g2 = 0;
+      while (play.schedCount < play.queue.length && now + 0.45 >= play.t0 + play.schedCount * play.passDur && g2++ < 4) {
+        schedulePass(play.queue[play.schedCount], play.t0 + play.schedCount * play.passDur);
+        play.schedCount++;
+      }
+      pruneNodes(now);
+      if (now > play.t0 + total + 0.15) finishPlayback("✓ 全部播放完成 · " + play.queue.length + " 个范例依次奏完。");
+    }
+  }
+
+  function startTicker() {
+    if (play.timer) clearInterval(play.timer);
+    play.timer = setInterval(tick, 40);
+  }
+
+  function startSingle(cardKey, opts) {
+    opts = opts || {};
+    var entry = state.cards[cardKey];
+    if (!entry) return;
+    if (!ensureAudio()) { setToast("当前浏览器不支持 Web Audio，无法播放。"); return; }
+    haltAudio();
+    play.kind = "single";
+    play.currentKey = cardKey;
+    play.queue = [];
+    play.schedCount = 1;
+    play.beatDur = 60 / state.bpm;
+    play.barDur = play.beatDur * 4;
+    play.passDur = play.barDur * 4;
+    play.loop = !!state.loop;
+    play.t0 = actx.currentTime + 0.09;
+    play.nextPassAt = play.t0 + play.passDur;
+    play.active = true;
+    schedulePass(cardKey, play.t0);
+    startTicker();
+    updateTransportUI();
+    visualTick();
+    if (!opts.quiet) {
+      var card = entry.card;
+      setToast("▶ 播放：" + MPE.displayKey(state.key) + " " + card.mode.name + " 范例 " + card.phraseNo + "/" + card.totalInMode +
+        (phraseTitle(card) ? "《" + phraseTitle(card) + "》" : "") + " · " + state.bpm + " BPM" + (play.loop ? " · 循环" : " · 单遍"));
+    }
+  }
+
+  function startSequence(keys, opts) {
+    opts = opts || {};
+    keys = keys.filter(function (k) { return !!state.cards[k]; });
+    if (!keys.length) return;
+    if (!ensureAudio()) { setToast("当前浏览器不支持 Web Audio，无法播放。"); return; }
+    haltAudio();
+    play.kind = "all";
+    play.queue = keys.slice();
+    play.currentKey = keys[0];
+    play.beatDur = 60 / state.bpm;
+    play.barDur = play.beatDur * 4;
+    play.passDur = play.barDur * 4;
+    play.loop = false;
+    play.t0 = actx.currentTime + 0.09;
+    play.schedCount = 1;
+    play.active = true;
+    schedulePass(keys[0], play.t0);
+    startTicker();
+    updateTransportUI();
+    visualTick();
+    if (!opts.quiet) {
+      var first = state.cards[keys[0]].card;
+      var scope = state.filter === "all"
+        ? "全部 " + keys.length + " 个范例（" + state.modes.length + " 个调式）"
+        : first.mode.name + " · " + keys.length + " 个范例";
+      var cont = opts.continuation ? "（从当前范例继续）" : "";
+      setToast("▶ 全部播放：" + scope + "依次各奏 1 遍 · " + state.bpm + " BPM" + cont);
+    }
+  }
+
+  var bpmTimer = null;
+  function syncBpm() {
+    var v = clamp(parseInt(bpmRange.value, 10) || defaultBpm, 50, 180);
+    state.bpm = v;
+    bpmOut.textContent = v;
+  }
+  function restartAtBpm() {
+    if (!play.active || !actx) return;
+    if (play.kind === "all") {
+      var e = Math.max(0, actx.currentTime - play.t0);
+      var idx = Math.min(play.queue.length - 1, Math.floor(e / play.passDur));
+      var keys = play.queue.slice(idx);
+      startSequence(keys, { quiet: true, continuation: true });
+      setToast("已按 " + state.bpm + " BPM 重新开始播放。");
+    } else {
+      var key = play.currentKey;
+      startSingle(key, { quiet: true });
+      setToast("已按 " + state.bpm + " BPM 重新开始播放：" + cardNameShort(key) + "。");
+    }
+  }
+
+  /* ================= random pick (visible cards only) ================= */
+  function pickRandom() {
+    var pool = visibleCards();
+    if (!pool.length) return;
+    var filt = pool.filter(function (c) { return c.key !== state.lastRandomKey; });
+    if (!filt.length) filt = pool;
+    var card = filt[Math.floor(Math.random() * filt.length)];
+    state.lastRandomKey = card.key;
+    state.pickedKey = card.key;
+    applyPicked(true);
+    var wasPlaying = play.active;
+    if (wasPlaying) startSingle(card.key, { quiet: true });
+    setToast("🎲 抽到：" + MPE.displayKey(state.key) + " " + card.mode.name + " · 范例 " + card.phraseNo + "/" + card.totalInMode +
+      (phraseTitle(card) ? " — 《" + phraseTitle(card) + "》" : "") + (wasPlaying ? " · 正在播放这张" : "") +
+      (state.filter !== "all" ? "（只在 " + card.mode.name + " 中抽取）" : ""));
+  }
+
+  /* ================= events ================= */
+  if (typeof cardsEl.addEventListener === "function") {
+    cardsEl.addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest("[data-play]") : null;
+      if (!btn) return;
+      var key = btn.getAttribute("data-play");
+      if (play.active && play.currentKey === key && play.kind === "single") { stopPlayback(); return; }
+      startSingle(key);
+    });
+  }
+
+  if (filtersEl && typeof filtersEl.addEventListener === "function") {
+    filtersEl.addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest("[data-filter-mode]") : null;
+      if (!btn) return;
+      var m = btn.getAttribute("data-filter-mode");
+      if (m === state.filter) return;
+      applyFilter(m);
+    });
+  }
+
+  allBtn.addEventListener("click", function () {
+    if (play.active) { stopPlayback(); return; }
+    startSequence(visibleCards().map(function (c) { return c.key; }));
+  });
+  randomBtn.addEventListener("click", pickRandom);
+  printBtn.addEventListener("click", function () {
+    // print CSS always lays out every card (all 35), even when a screen filter is active
+    setToast("🖨 打印：将输出全部 " + state.cardList.length + " 张卡片（每张 1 页 A4），不受当前筛选影响。");
+    window.print();
+  });
+  // belt & braces for browsers that toggle a print class: print media already forces .card[hidden] visible
+  window.addEventListener("beforeprint", function () { document.documentElement.classList.add("printing-all"); });
+  window.addEventListener("afterprint", function () { document.documentElement.classList.remove("printing-all"); });
+
+  keySel.addEventListener("change", function () {
+    var k = keySel.value;
+    if (MPE.KEY_ORDER.indexOf(k) < 0) return;
+    var wasActive = play.active;
+    haltAudio();
+    state.key = k;
+    renderAll();
+    var filt = state.filter !== "all" ? state.modes.filter(function (m) { return m.id === state.filter; })[0] : null;
+    setToast("已切换到 do = " + MPE.displayKey(k) + "：全部 " + state.cardList.length + " 张卡片（标题、和弦、五线谱与六线谱）已移调" +
+      (filt ? "；当前仍筛选 " + filt.name : "") + "。" + (wasActive ? "播放已停止，请重新按 ▶ 播放。" : ""));
+    if (state.pickedKey) applyPicked(false);
+  });
+
+  bpmRange.addEventListener("input", function () {
+    syncBpm();
+    if (play.active) {
+      if (bpmTimer) clearTimeout(bpmTimer);
+      bpmTimer = setTimeout(restartAtBpm, 240);
+    }
+  });
+  bpmRange.addEventListener("change", function () {
+    syncBpm();
+    if (play.active) {
+      if (bpmTimer) clearTimeout(bpmTimer);
+      restartAtBpm();
+    }
+  });
+
+  volRange.addEventListener("input", function () {
+    var v = clamp(parseInt(volRange.value, 10) || 0, 0, 100);
+    state.vol = v;
+    volOut.textContent = v;
+    if (actx && master) {
+      try { master.gain.setTargetAtTime(volGain(), actx.currentTime, 0.03); } catch (e) { master.gain.value = volGain(); }
+    }
+  });
+
+  loopChk.addEventListener("change", function () {
+    state.loop = !!loopChk.checked;
+    loopTxt.textContent = state.loop ? "开" : "关";
+    if (play.active && play.kind === "single") {
+      play.loop = state.loop;
+      setToast(state.loop ? "单张循环：开（当前卡片会一直循环，直到按 ■ 停止）" : "单张循环：关（当前这一遍结束后停止）");
+    } else {
+      setToast(state.loop ? "单张循环：开" : "单张循环：关");
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && play.active) stopPlayback();
+  });
+  window.addEventListener("pagehide", function () { stopPlayback({ silent: true }); });
+
+  /* ================= boot ================= */
+  MPE.KEY_ORDER.forEach(function (k) {
+    var o = document.createElement("option");
+    o.value = k;
+    o.textContent = "do = " + MPE.displayKey(k);
+    keySel.appendChild(o);
+  });
+  keySel.value = state.key;
+  bpmRange.value = String(state.bpm);
+  bpmOut.textContent = String(state.bpm);
+  volRange.value = String(state.vol);
+  volOut.textContent = String(state.vol);
+  loopChk.checked = state.loop;
+  loopTxt.textContent = state.loop ? "开" : "关";
+
+  buildFilterChips();
+  renderAll();
+  document.documentElement.setAttribute("data-mode-phrases", "ready");
+  document.documentElement.setAttribute("data-cards-total", String(state.cardList.length));
+  document.documentElement.setAttribute("data-modes-total", String(state.modes.length));
+  if (state.warnings.length && window.console && console.warn) console.warn("[mode-phrases] data warnings:", state.warnings);
+
+  // small debug / test handle (harmless in production, used by Playwright tests + exporter)
+  window.ModePhraseApp = {
+    state: state,
+    play: play,
+    startSingle: startSingle,
+    startSequence: startSequence,
+    stopPlayback: stopPlayback,
+    pickRandom: pickRandom,
+    renderAll: renderAll,
+    setFilter: applyFilter,
+    visibleCards: visibleCards,
+    getAudio: function () { return actx; },
+    getMaster: function () { return master; },
+    dataInfo: function () {
+      return {
+        version: state.dataVersion, modes: state.modes.length, cards: state.cardList.length,
+        perMode: state.modes.map(function (m) { return { id: m.id, name: m.name, phrases: m.phraseCount, legacy: m.legacy }; }),
+        warnings: state.warnings.slice()
+      };
+    }
+  };
+})();
+</script>
+</body>
+</html>
